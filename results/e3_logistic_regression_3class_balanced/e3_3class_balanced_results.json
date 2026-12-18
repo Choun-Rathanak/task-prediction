@@ -1,0 +1,335 @@
+{
+  "experiment": "E3_TFIDF_Logistic_Regression_3Class_Balanced_5000",
+  "model_name": "Logistic Regression (Balanced 3-Class, Max 5,000/Class)",
+  "classification_setup": {
+    "num_classes": 3,
+    "max_total_per_class": 5000,
+    "split_max_per_class": {
+      "train": 4000,
+      "val": 500,
+      "test": 500
+    },
+    "label_mapping": {
+      "Easy": 0,
+      "Medium": 1,
+      "Hard": 2
+    },
+    "raw_to_new_label": {
+      "easy": 0,
+      "medium": 1,
+      "hard": 2
+    },
+    "removed_classes": [
+      "medium_hard",
+      "very_hard"
+    ],
+    "balancing_seed": 42
+  },
+  "dataset_filtering": {
+    "train": {
+      "original_rows": 23189,
+      "removed_medium_hard": 4000,
+      "removed_very_hard": 3946,
+      "downsampled_by_class": {
+        "Easy": 3243,
+        "Medium": 0,
+        "Hard": 0
+      },
+      "pre_cap_3class_counts": {
+        "Easy": 7243,
+        "Medium": 4000,
+        "Hard": 4000
+      },
+      "max_per_class": 4000,
+      "retained_rows": 12000,
+      "class_counts": {
+        "Easy": 4000,
+        "Medium": 4000,
+        "Hard": 4000
+      }
+    },
+    "val": {
+      "original_rows": 2899,
+      "removed_medium_hard": 500,
+      "removed_very_hard": 494,
+      "downsampled_by_class": {
+        "Easy": 405,
+        "Medium": 0,
+        "Hard": 0
+      },
+      "pre_cap_3class_counts": {
+        "Easy": 905,
+        "Medium": 500,
+        "Hard": 500
+      },
+      "max_per_class": 500,
+      "retained_rows": 1500,
+      "class_counts": {
+        "Easy": 500,
+        "Medium": 500,
+        "Hard": 500
+      }
+    },
+    "test": {
+      "original_rows": 2899,
+      "removed_medium_hard": 500,
+      "removed_very_hard": 493,
+      "downsampled_by_class": {
+        "Easy": 406,
+        "Medium": 0,
+        "Hard": 0
+      },
+      "pre_cap_3class_counts": {
+        "Easy": 906,
+        "Medium": 500,
+        "Hard": 500
+      },
+      "max_per_class": 500,
+      "retained_rows": 1500,
+      "class_counts": {
+        "Easy": 500,
+        "Medium": 500,
+        "Hard": 500
+      }
+    }
+  },
+  "selection_criterion": "Highest Validation Macro F1-score (Test untouched during selection)",
+  "selected_params": {
+    "class_weight": null,
+    "C": 0.5,
+    "max_iter": 1000,
+    "random_state": 42
+  },
+  "best_unweighted_params": {
+    "class_weight": null,
+    "C": 0.5
+  },
+  "best_balanced_params": {
+    "class_weight": "balanced",
+    "C": 0.5
+  },
+  "final_metrics": {
+    "Training": {
+      "Accuracy": 0.7746666666666666,
+      "Macro Precision": 0.7783613630891439,
+      "Macro Recall": 0.7746666666666666,
+      "Macro F1": 0.7720091648624638,
+      "Weighted F1": 0.7720091648624638
+    },
+    "Validation": {
+      "Accuracy": 0.6513333333333333,
+      "Macro Precision": 0.6503305843402387,
+      "Macro Recall": 0.6513333333333333,
+      "Macro F1": 0.6467464996774743,
+      "Weighted F1": 0.6467464996774743
+    },
+    "Testing": {
+      "Accuracy": 0.6206666666666667,
+      "Macro Precision": 0.6203827872509894,
+      "Macro Recall": 0.6206666666666667,
+      "Macro F1": 0.6164822406704121,
+      "Weighted F1": 0.6164822406704122
+    }
+  },
+  "gaps": {
+    "Training - Validation (Overfitting Gap)": {
+      "Accuracy": 0.1233333333333333,
+      "Macro Precision": 0.12803077874890523,
+      "Macro Recall": 0.1233333333333333,
+      "Macro F1": 0.12526266518498952,
+      "Weighted F1": 0.12526266518498952
+    },
+    "Training - Testing (Overfitting Gap)": {
+      "Accuracy": 0.15399999999999991,
+      "Macro Precision": 0.15797857583815456,
+      "Macro Recall": 0.15399999999999991,
+      "Macro F1": 0.15552692419205172,
+      "Weighted F1": 0.1555269241920516
+    },
+    "Validation - Testing (Unseen Consistency)": {
+      "Accuracy": 0.03066666666666662,
+      "Macro Precision": 0.02994779708924933,
+      "Macro Recall": 0.03066666666666662,
+      "Macro F1": 0.0302642590070622,
+      "Weighted F1": 0.03026425900706209
+    }
+  },
+  "class_weighting_same_c": {
+    "C": 0.5,
+    "unweighted": {
+      "Training": {
+        "Accuracy": 0.7746666666666666,
+        "Macro Precision": 0.7783613630891439,
+        "Macro Recall": 0.7746666666666666,
+        "Macro F1": 0.7720091648624638,
+        "Weighted F1": 0.7720091648624638
+      },
+      "Validation": {
+        "Accuracy": 0.6513333333333333,
+        "Macro Precision": 0.6503305843402387,
+        "Macro Recall": 0.6513333333333333,
+        "Macro F1": 0.6467464996774743,
+        "Weighted F1": 0.6467464996774743
+      },
+      "Testing": {
+        "Accuracy": 0.6206666666666667,
+        "Macro Precision": 0.6203827872509894,
+        "Macro Recall": 0.6206666666666667,
+        "Macro F1": 0.6164822406704121,
+        "Weighted F1": 0.6164822406704122
+      }
+    },
+    "balanced": {
+      "Training": {
+        "Accuracy": 0.7746666666666666,
+        "Macro Precision": 0.7783613630891439,
+        "Macro Recall": 0.7746666666666666,
+        "Macro F1": 0.7720091648624638,
+        "Weighted F1": 0.7720091648624638
+      },
+      "Validation": {
+        "Accuracy": 0.6513333333333333,
+        "Macro Precision": 0.6503305843402387,
+        "Macro Recall": 0.6513333333333333,
+        "Macro F1": 0.6467464996774743,
+        "Weighted F1": 0.6467464996774743
+      },
+      "Testing": {
+        "Accuracy": 0.6206666666666667,
+        "Macro Precision": 0.6203827872509894,
+        "Macro Recall": 0.6206666666666667,
+        "Macro F1": 0.6164822406704121,
+        "Weighted F1": 0.6164822406704122
+      }
+    },
+    "delta_balanced_minus_unweighted": {
+      "Training": {
+        "\u0394 Accuracy": 0.0,
+        "\u0394 Macro Precision": 0.0,
+        "\u0394 Macro Recall": 0.0,
+        "\u0394 Macro F1": 0.0,
+        "\u0394 Weighted F1": 0.0
+      },
+      "Validation": {
+        "\u0394 Accuracy": 0.0,
+        "\u0394 Macro Precision": 0.0,
+        "\u0394 Macro Recall": 0.0,
+        "\u0394 Macro F1": 0.0,
+        "\u0394 Weighted F1": 0.0
+      },
+      "Testing": {
+        "\u0394 Accuracy": 0.0,
+        "\u0394 Macro Precision": 0.0,
+        "\u0394 Macro Recall": 0.0,
+        "\u0394 Macro F1": 0.0,
+        "\u0394 Weighted F1": 0.0
+      }
+    }
+  },
+  "test_classification_report": {
+    "Easy": {
+      "precision": 0.684,
+      "recall": 0.684,
+      "f1-score": 0.684,
+      "support": 500.0
+    },
+    "Medium": {
+      "precision": 0.5864661654135338,
+      "recall": 0.468,
+      "f1-score": 0.5205784204671857,
+      "support": 500.0
+    },
+    "Hard": {
+      "precision": 0.5906821963394343,
+      "recall": 0.71,
+      "f1-score": 0.6448683015440508,
+      "support": 500.0
+    },
+    "accuracy": 0.6206666666666667,
+    "macro avg": {
+      "precision": 0.6203827872509894,
+      "recall": 0.6206666666666667,
+      "f1-score": 0.6164822406704121,
+      "support": 1500.0
+    },
+    "weighted avg": {
+      "precision": 0.6203827872509894,
+      "recall": 0.6206666666666667,
+      "f1-score": 0.6164822406704122,
+      "support": 1500.0
+    }
+  },
+  "test_confusion_matrix": [
+    [
+      342,
+      79,
+      79
+    ],
+    [
+      99,
+      234,
+      167
+    ],
+    [
+      59,
+      86,
+      355
+    ]
+  ],
+  "error_analysis": {
+    "total_test_samples": 1500,
+    "total_errors": 569,
+    "adjacent_errors": 431,
+    "extreme_easy_hard_errors": 138,
+    "pairwise_confusions": [
+      {
+        "True Class": "Medium (1)",
+        "Predicted Class": "Hard (2)",
+        "Error Type": "Adjacent (\u00b11 tier)",
+        "Count": 167,
+        "% of All Errors": 29.35,
+        "% of True Class": 33.4
+      },
+      {
+        "True Class": "Medium (1)",
+        "Predicted Class": "Easy (0)",
+        "Error Type": "Adjacent (\u00b11 tier)",
+        "Count": 99,
+        "% of All Errors": 17.4,
+        "% of True Class": 19.8
+      },
+      {
+        "True Class": "Hard (2)",
+        "Predicted Class": "Medium (1)",
+        "Error Type": "Adjacent (\u00b11 tier)",
+        "Count": 86,
+        "% of All Errors": 15.11,
+        "% of True Class": 17.2
+      },
+      {
+        "True Class": "Easy (0)",
+        "Predicted Class": "Medium (1)",
+        "Error Type": "Adjacent (\u00b11 tier)",
+        "Count": 79,
+        "% of All Errors": 13.88,
+        "% of True Class": 15.8
+      },
+      {
+        "True Class": "Easy (0)",
+        "Predicted Class": "Hard (2)",
+        "Error Type": "Extreme (Easy \u2194 Hard)",
+        "Count": 79,
+        "% of All Errors": 13.88,
+        "% of True Class": 15.8
+      },
+      {
+        "True Class": "Hard (2)",
+        "Predicted Class": "Easy (0)",
+        "Error Type": "Extreme (Easy \u2194 Hard)",
+        "Count": 59,
+        "% of All Errors": 10.37,
+        "% of True Class": 11.8
+      }
+    ]
+  }
+}
