@@ -1,12 +1,24 @@
-# Python virtual environments
+# Python virtual environments & bytecode
 .venv/
 venv/
 __pycache__/
 *.py[cod]
 
-# Local caches & secrets
+# Jupyter
+.ipynb_checkpoints/
+
+# Local caches, logs & secrets
 .cache/
 .env
+.env.*
+*.log
 
-# Large downloaded datasets
+# OS & Editor
+.DS_Store
+.vscode/
+
+# Large datasets, archives & trained models
 data/
+*.zip
+*.joblib
+*.pkl
