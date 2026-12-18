@@ -1,0 +1,7 @@
+True Class,Predicted Class,Error Type,Count,% of All Errors,% of True Class
+Medium (1),Hard (2),Adjacent (±1 tier),167,29.35,33.4
+Medium (1),Easy (0),Adjacent (±1 tier),99,17.4,19.8
+Hard (2),Medium (1),Adjacent (±1 tier),86,15.11,17.2
+Easy (0),Medium (1),Adjacent (±1 tier),79,13.88,15.8
+Easy (0),Hard (2),Extreme (Easy ↔ Hard),79,13.88,15.8
+Hard (2),Easy (0),Extreme (Easy ↔ Hard),59,10.37,11.8
