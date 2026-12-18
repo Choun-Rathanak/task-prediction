@@ -1,0 +1,12 @@
+# Python virtual environments
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
+# Local caches & secrets
+.cache/
+.env
+
+# Large downloaded datasets
+data/
