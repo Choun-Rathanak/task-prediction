@@ -27,16 +27,16 @@
   },
   "dataset_filtering": {
     "train": {
-      "original_rows": 23189,
+      "original_rows": 19946,
       "removed_medium_hard": 4000,
       "removed_very_hard": 3946,
       "downsampled_by_class": {
-        "Easy": 3243,
+        "Easy": 0,
         "Medium": 0,
         "Hard": 0
       },
       "pre_cap_3class_counts": {
-        "Easy": 7243,
+        "Easy": 4000,
         "Medium": 4000,
         "Hard": 4000
       },
@@ -49,16 +49,16 @@
       }
     },
     "val": {
-      "original_rows": 2899,
+      "original_rows": 2493,
       "removed_medium_hard": 500,
-      "removed_very_hard": 494,
+      "removed_very_hard": 493,
       "downsampled_by_class": {
-        "Easy": 405,
+        "Easy": 0,
         "Medium": 0,
         "Hard": 0
       },
       "pre_cap_3class_counts": {
-        "Easy": 905,
+        "Easy": 500,
         "Medium": 500,
         "Hard": 500
       },
@@ -71,16 +71,16 @@
       }
     },
     "test": {
-      "original_rows": 2899,
+      "original_rows": 2494,
       "removed_medium_hard": 500,
-      "removed_very_hard": 493,
+      "removed_very_hard": 494,
       "downsampled_by_class": {
-        "Easy": 406,
+        "Easy": 0,
         "Medium": 0,
         "Hard": 0
       },
       "pre_cap_3class_counts": {
-        "Easy": 906,
+        "Easy": 500,
         "Medium": 500,
         "Hard": 500
       },
@@ -96,110 +96,110 @@
   "selection_criterion": "Highest Validation Macro F1-score (Test untouched during selection)",
   "selected_params": {
     "class_weight": null,
-    "C": 0.5,
+    "C": 1.0,
     "max_iter": 1000,
     "random_state": 42
   },
   "best_unweighted_params": {
     "class_weight": null,
-    "C": 0.5
+    "C": 1.0
   },
   "best_balanced_params": {
     "class_weight": "balanced",
-    "C": 0.5
+    "C": 1.0
   },
   "final_metrics": {
     "Training": {
-      "Accuracy": 0.7746666666666666,
-      "Macro Precision": 0.7783613630891439,
-      "Macro Recall": 0.7746666666666666,
-      "Macro F1": 0.7720091648624638,
-      "Weighted F1": 0.7720091648624638
+      "Accuracy": 0.81775,
+      "Macro Precision": 0.8200754216296892,
+      "Macro Recall": 0.8177500000000001,
+      "Macro F1": 0.8160475477035254,
+      "Weighted F1": 0.8160475477035254
     },
     "Validation": {
-      "Accuracy": 0.6513333333333333,
-      "Macro Precision": 0.6503305843402387,
-      "Macro Recall": 0.6513333333333333,
-      "Macro F1": 0.6467464996774743,
-      "Weighted F1": 0.6467464996774743
+      "Accuracy": 0.646,
+      "Macro Precision": 0.6446653022623817,
+      "Macro Recall": 0.646,
+      "Macro F1": 0.644116300463654,
+      "Weighted F1": 0.644116300463654
     },
     "Testing": {
-      "Accuracy": 0.6206666666666667,
-      "Macro Precision": 0.6203827872509894,
-      "Macro Recall": 0.6206666666666667,
-      "Macro F1": 0.6164822406704121,
-      "Weighted F1": 0.6164822406704122
+      "Accuracy": 0.626,
+      "Macro Precision": 0.6212103668232772,
+      "Macro Recall": 0.626,
+      "Macro F1": 0.6216181746659765,
+      "Weighted F1": 0.6216181746659764
     }
   },
   "gaps": {
     "Training - Validation (Overfitting Gap)": {
-      "Accuracy": 0.1233333333333333,
-      "Macro Precision": 0.12803077874890523,
-      "Macro Recall": 0.1233333333333333,
-      "Macro F1": 0.12526266518498952,
-      "Weighted F1": 0.12526266518498952
+      "Accuracy": 0.17174999999999996,
+      "Macro Precision": 0.17541011936730744,
+      "Macro Recall": 0.17175000000000007,
+      "Macro F1": 0.1719312472398714,
+      "Weighted F1": 0.1719312472398714
     },
     "Training - Testing (Overfitting Gap)": {
-      "Accuracy": 0.15399999999999991,
-      "Macro Precision": 0.15797857583815456,
-      "Macro Recall": 0.15399999999999991,
-      "Macro F1": 0.15552692419205172,
-      "Weighted F1": 0.1555269241920516
+      "Accuracy": 0.19174999999999998,
+      "Macro Precision": 0.19886505480641192,
+      "Macro Recall": 0.1917500000000001,
+      "Macro F1": 0.19442937303754892,
+      "Weighted F1": 0.19442937303754904
     },
     "Validation - Testing (Unseen Consistency)": {
-      "Accuracy": 0.03066666666666662,
-      "Macro Precision": 0.02994779708924933,
-      "Macro Recall": 0.03066666666666662,
-      "Macro F1": 0.0302642590070622,
-      "Weighted F1": 0.03026425900706209
+      "Accuracy": 0.020000000000000018,
+      "Macro Precision": 0.023454935439104485,
+      "Macro Recall": 0.020000000000000018,
+      "Macro F1": 0.022498125797677515,
+      "Weighted F1": 0.022498125797677626
     }
   },
   "class_weighting_same_c": {
-    "C": 0.5,
+    "C": 1.0,
     "unweighted": {
       "Training": {
-        "Accuracy": 0.7746666666666666,
-        "Macro Precision": 0.7783613630891439,
-        "Macro Recall": 0.7746666666666666,
-        "Macro F1": 0.7720091648624638,
-        "Weighted F1": 0.7720091648624638
+        "Accuracy": 0.81775,
+        "Macro Precision": 0.8200754216296892,
+        "Macro Recall": 0.8177500000000001,
+        "Macro F1": 0.8160475477035254,
+        "Weighted F1": 0.8160475477035254
       },
       "Validation": {
-        "Accuracy": 0.6513333333333333,
-        "Macro Precision": 0.6503305843402387,
-        "Macro Recall": 0.6513333333333333,
-        "Macro F1": 0.6467464996774743,
-        "Weighted F1": 0.6467464996774743
+        "Accuracy": 0.646,
+        "Macro Precision": 0.6446653022623817,
+        "Macro Recall": 0.646,
+        "Macro F1": 0.644116300463654,
+        "Weighted F1": 0.644116300463654
       },
       "Testing": {
-        "Accuracy": 0.6206666666666667,
-        "Macro Precision": 0.6203827872509894,
-        "Macro Recall": 0.6206666666666667,
-        "Macro F1": 0.6164822406704121,
-        "Weighted F1": 0.6164822406704122
+        "Accuracy": 0.626,
+        "Macro Precision": 0.6212103668232772,
+        "Macro Recall": 0.626,
+        "Macro F1": 0.6216181746659765,
+        "Weighted F1": 0.6216181746659764
       }
     },
     "balanced": {
       "Training": {
-        "Accuracy": 0.7746666666666666,
-        "Macro Precision": 0.7783613630891439,
-        "Macro Recall": 0.7746666666666666,
-        "Macro F1": 0.7720091648624638,
-        "Weighted F1": 0.7720091648624638
+        "Accuracy": 0.81775,
+        "Macro Precision": 0.8200754216296892,
+        "Macro Recall": 0.8177500000000001,
+        "Macro F1": 0.8160475477035254,
+        "Weighted F1": 0.8160475477035254
       },
       "Validation": {
-        "Accuracy": 0.6513333333333333,
-        "Macro Precision": 0.6503305843402387,
-        "Macro Recall": 0.6513333333333333,
-        "Macro F1": 0.6467464996774743,
-        "Weighted F1": 0.6467464996774743
+        "Accuracy": 0.646,
+        "Macro Precision": 0.6446653022623817,
+        "Macro Recall": 0.646,
+        "Macro F1": 0.644116300463654,
+        "Weighted F1": 0.644116300463654
       },
       "Testing": {
-        "Accuracy": 0.6206666666666667,
-        "Macro Precision": 0.6203827872509894,
-        "Macro Recall": 0.6206666666666667,
-        "Macro F1": 0.6164822406704121,
-        "Weighted F1": 0.6164822406704122
+        "Accuracy": 0.626,
+        "Macro Precision": 0.6212103668232772,
+        "Macro Recall": 0.626,
+        "Macro F1": 0.6216181746659765,
+        "Weighted F1": 0.6216181746659764
       }
     },
     "delta_balanced_minus_unweighted": {
@@ -228,107 +228,107 @@
   },
   "test_classification_report": {
     "Easy": {
-      "precision": 0.684,
-      "recall": 0.684,
-      "f1-score": 0.684,
+      "precision": 0.683495145631068,
+      "recall": 0.704,
+      "f1-score": 0.6935960591133005,
       "support": 500.0
     },
     "Medium": {
-      "precision": 0.5864661654135338,
-      "recall": 0.468,
-      "f1-score": 0.5205784204671857,
+      "precision": 0.5484633569739953,
+      "recall": 0.464,
+      "f1-score": 0.5027085590465872,
       "support": 500.0
     },
     "Hard": {
-      "precision": 0.5906821963394343,
+      "precision": 0.6316725978647687,
       "recall": 0.71,
-      "f1-score": 0.6448683015440508,
+      "f1-score": 0.6685499058380414,
       "support": 500.0
     },
-    "accuracy": 0.6206666666666667,
+    "accuracy": 0.626,
     "macro avg": {
-      "precision": 0.6203827872509894,
-      "recall": 0.6206666666666667,
-      "f1-score": 0.6164822406704121,
+      "precision": 0.6212103668232772,
+      "recall": 0.626,
+      "f1-score": 0.6216181746659765,
       "support": 1500.0
     },
     "weighted avg": {
-      "precision": 0.6203827872509894,
-      "recall": 0.6206666666666667,
-      "f1-score": 0.6164822406704122,
+      "precision": 0.6212103668232772,
+      "recall": 0.626,
+      "f1-score": 0.6216181746659764,
       "support": 1500.0
     }
   },
   "test_confusion_matrix": [
     [
-      342,
-      79,
-      79
+      352,
+      94,
+      54
     ],
     [
-      99,
-      234,
-      167
+      115,
+      232,
+      153
     ],
     [
-      59,
-      86,
+      48,
+      97,
       355
     ]
   ],
   "error_analysis": {
     "total_test_samples": 1500,
-    "total_errors": 569,
-    "adjacent_errors": 431,
-    "extreme_easy_hard_errors": 138,
+    "total_errors": 561,
+    "adjacent_errors": 459,
+    "extreme_easy_hard_errors": 102,
     "pairwise_confusions": [
       {
         "True Class": "Medium (1)",
         "Predicted Class": "Hard (2)",
         "Error Type": "Adjacent (\u00b11 tier)",
-        "Count": 167,
-        "% of All Errors": 29.35,
-        "% of True Class": 33.4
+        "Count": 153,
+        "% of All Errors": 27.27,
+        "% of True Class": 30.6
       },
       {
         "True Class": "Medium (1)",
         "Predicted Class": "Easy (0)",
         "Error Type": "Adjacent (\u00b11 tier)",
-        "Count": 99,
-        "% of All Errors": 17.4,
-        "% of True Class": 19.8
+        "Count": 115,
+        "% of All Errors": 20.5,
+        "% of True Class": 23.0
       },
       {
         "True Class": "Hard (2)",
         "Predicted Class": "Medium (1)",
         "Error Type": "Adjacent (\u00b11 tier)",
-        "Count": 86,
-        "% of All Errors": 15.11,
-        "% of True Class": 17.2
+        "Count": 97,
+        "% of All Errors": 17.29,
+        "% of True Class": 19.4
       },
       {
         "True Class": "Easy (0)",
         "Predicted Class": "Medium (1)",
         "Error Type": "Adjacent (\u00b11 tier)",
-        "Count": 79,
-        "% of All Errors": 13.88,
-        "% of True Class": 15.8
+        "Count": 94,
+        "% of All Errors": 16.76,
+        "% of True Class": 18.8
       },
       {
         "True Class": "Easy (0)",
         "Predicted Class": "Hard (2)",
         "Error Type": "Extreme (Easy \u2194 Hard)",
-        "Count": 79,
-        "% of All Errors": 13.88,
-        "% of True Class": 15.8
+        "Count": 54,
+        "% of All Errors": 9.63,
+        "% of True Class": 10.8
       },
       {
         "True Class": "Hard (2)",
         "Predicted Class": "Easy (0)",
         "Error Type": "Extreme (Easy \u2194 Hard)",
-        "Count": 59,
-        "% of All Errors": 10.37,
-        "% of True Class": 11.8
+        "Count": 48,
+        "% of All Errors": 8.56,
+        "% of True Class": 9.6
       }
     ]
   }

@@ -1,0 +1,913 @@
+{
+  "experiment": "Step1_Clean_5Fold_CV_Learning_Curves_and_Data_Retention",
+  "config": {
+    "random_seed": 42,
+    "n_splits": 5,
+    "scoring": "f1_macro",
+    "tfidf_params": {
+      "max_features": 10000,
+      "ngram_range": [
+        1,
+        2
+      ],
+      "min_df": 2,
+      "max_df": 0.95,
+      "sublinear_tf": true,
+      "stop_words": "english"
+    },
+    "test_set_untouched": true,
+    "precomputed_tfidf_used": false
+  },
+  "single_split_reference": {
+    "LogisticRegression": {
+      "best_C": 1.0,
+      "train_macro_f1": 0.8160475477035254,
+      "val_macro_f1": 0.644116300463654,
+      "train_val_gap": 0.1719312472398714
+    },
+    "LinearSVC": {
+      "best_C": 0.15,
+      "train_macro_f1": 0.8053584921430432,
+      "val_macro_f1": 0.6457486133470982,
+      "train_val_gap": 0.15960987879594501
+    }
+  },
+  "section1_dropped_3class_cv": {
+    "dataset": {
+      "source": "data/processed/taco_train.csv (filtered to easy, medium, hard)",
+      "total_rows": 12000,
+      "class_counts": {
+        "Easy": 4000,
+        "Medium": 4000,
+        "Hard": 4000
+      }
+    },
+    "LogisticRegression": {
+      "model_type": "LogisticRegression",
+      "class_weight": "None",
+      "dataset_size": 12000,
+      "best_c": 0.75,
+      "best_metrics": {
+        "train_macro_f1_mean": 0.8063747600231311,
+        "train_macro_f1_std": 0.0021756851757758723,
+        "val_macro_f1_mean": 0.6348375709860572,
+        "val_macro_f1_std": 0.013056219818510947,
+        "train_val_gap_mean": 0.1715371890370739,
+        "train_val_gap_std": 0.014592949880831672,
+        "mean_fold_fit_time_sec": 1.7849263191223144,
+        "oof_macro_f1": 0.6348629566042366
+      },
+      "best_fold_details": {
+        "train_fold_scores": [
+          0.8069717189742268,
+          0.8082055816403697,
+          0.8030397459905414,
+          0.8054696454948509,
+          0.8081871080156667
+        ],
+        "val_fold_scores": [
+          0.6298571759488449,
+          0.6399752296492992,
+          0.6551893089981733,
+          0.6263376097532992,
+          0.6228285305806693
+        ],
+        "fit_times": [
+          1.844247817993164,
+          1.763239860534668,
+          1.7419002056121826,
+          1.685025930404663,
+          1.8902177810668945
+        ]
+      },
+      "per_class": {
+        "Easy": {
+          "Class": "Easy",
+          "Precision Mean": 0.6950938989854121,
+          "Precision Std": 0.014630468751746688,
+          "Recall Mean": 0.6897500000000001,
+          "Recall Std": 0.017261771345954052,
+          "F1 Mean": 0.6924080791284998,
+          "F1 Std": 0.015919738806892018,
+          "OOF F1": 0.692433178566947,
+          "Support": 4000
+        },
+        "Medium": {
+          "Class": "Medium",
+          "Precision Mean": 0.5919609726072173,
+          "Precision Std": 0.023723502219747988,
+          "Recall Mean": 0.48374999999999996,
+          "Recall Std": 0.019324531042175377,
+          "F1 Mean": 0.5323138539316289,
+          "F1 Std": 0.019716905646634527,
+          "OOF F1": 0.53232462173315,
+          "Support": 4000
+        },
+        "Hard": {
+          "Class": "Hard",
+          "Precision Mean": 0.6255368159441947,
+          "Precision Std": 0.01037111487156293,
+          "Recall Mean": 0.7445,
+          "Recall Std": 0.01801908710229241,
+          "F1 Mean": 0.6797907798980429,
+          "F1 Std": 0.011828325391095804,
+          "OOF F1": 0.6798310695126127,
+          "Support": 4000
+        }
+      },
+      "tuning_grid": [
+        {
+          "Model": "LogisticRegression",
+          "class_weight": "None",
+          "C": 0.1,
+          "Train Macro F1 Mean": 0.679540715380591,
+          "Train Macro F1 Std": 0.0017867185157852158,
+          "Val Macro F1 Mean": 0.6136824304836654,
+          "Val Macro F1 Std": 0.009536491491264554,
+          "Train-Val Gap": 0.06585828489692558,
+          "Train-Val Gap Std": 0.011000238118577848,
+          "Mean Fold Fit Time (s)": 1.6972851753234863,
+          "Total 5-Fold Wall Time (s)": 3.6051994170993567
+        },
+        {
+          "Model": "LogisticRegression",
+          "class_weight": "None",
+          "C": 0.25,
+          "Train Macro F1 Mean": 0.7289915680195344,
+          "Train Macro F1 Std": 0.001303332181307805,
+          "Val Macro F1 Mean": 0.6264323744663146,
+          "Val Macro F1 Std": 0.014213100069437408,
+          "Train-Val Gap": 0.10255919355321981,
+          "Train-Val Gap Std": 0.014885286794619562,
+          "Mean Fold Fit Time (s)": 1.6765541076660155,
+          "Total 5-Fold Wall Time (s)": 3.2157387919723988
+        },
+        {
+          "Model": "LogisticRegression",
+          "class_weight": "None",
+          "C": 0.5,
+          "Train Macro F1 Mean": 0.7757059706379323,
+          "Train Macro F1 Std": 0.002353256018894446,
+          "Val Macro F1 Mean": 0.6340305955798166,
+          "Val Macro F1 Std": 0.012662823942304353,
+          "Train-Val Gap": 0.14167537505811584,
+          "Train-Val Gap Std": 0.014523045853856232,
+          "Mean Fold Fit Time (s)": 1.715095329284668,
+          "Total 5-Fold Wall Time (s)": 3.354079999960959
+        },
+        {
+          "Model": "LogisticRegression",
+          "class_weight": "None",
+          "C": 0.75,
+          "Train Macro F1 Mean": 0.8063747600231311,
+          "Train Macro F1 Std": 0.0021756851757758723,
+          "Val Macro F1 Mean": 0.6348375709860572,
+          "Val Macro F1 Std": 0.013056219818510947,
+          "Train-Val Gap": 0.1715371890370739,
+          "Train-Val Gap Std": 0.014592949880831672,
+          "Mean Fold Fit Time (s)": 1.7849263191223144,
+          "Total 5-Fold Wall Time (s)": 3.367523416876793
+        },
+        {
+          "Model": "LogisticRegression",
+          "class_weight": "None",
+          "C": 1.0,
+          "Train Macro F1 Mean": 0.8282670523449971,
+          "Train Macro F1 Std": 0.0036372014566235073,
+          "Val Macro F1 Mean": 0.633652534329719,
+          "Val Macro F1 Std": 0.014777144514184144,
+          "Train-Val Gap": 0.19461451801527813,
+          "Train-Val Gap Std": 0.01754983931755994,
+          "Mean Fold Fit Time (s)": 1.7767658233642578,
+          "Total 5-Fold Wall Time (s)": 3.474491917062551
+        },
+        {
+          "Model": "LogisticRegression",
+          "class_weight": "None",
+          "C": 2.0,
+          "Train Macro F1 Mean": 0.8828547593565297,
+          "Train Macro F1 Std": 0.0021254437374501464,
+          "Val Macro F1 Mean": 0.628329988827625,
+          "Val Macro F1 Std": 0.01277443785077768,
+          "Train-Val Gap": 0.2545247705289048,
+          "Train-Val Gap Std": 0.012479451466626842,
+          "Mean Fold Fit Time (s)": 1.8920761585235595,
+          "Total 5-Fold Wall Time (s)": 3.3878075000829995
+        },
+        {
+          "Model": "LogisticRegression",
+          "class_weight": "None",
+          "C": 5.0,
+          "Train Macro F1 Mean": 0.9452421678846534,
+          "Train Macro F1 Std": 0.002933593520540573,
+          "Val Macro F1 Mean": 0.6202429029413578,
+          "Val Macro F1 Std": 0.011674536849555776,
+          "Train-Val Gap": 0.3249992649432955,
+          "Train-Val Gap Std": 0.013300651955128773,
+          "Mean Fold Fit Time (s)": 2.029178237915039,
+          "Total 5-Fold Wall Time (s)": 2.990991583094001
+        }
+      ]
+    },
+    "LinearSVC": {
+      "model_type": "LinearSVC",
+      "class_weight": "None",
+      "dataset_size": 12000,
+      "best_c": 0.15,
+      "best_metrics": {
+        "train_macro_f1_mean": 0.8173223429679537,
+        "train_macro_f1_std": 0.0026667165193118964,
+        "val_macro_f1_mean": 0.6345268271656032,
+        "val_macro_f1_std": 0.012568122183730336,
+        "train_val_gap_mean": 0.1827955158023505,
+        "train_val_gap_std": 0.014462737194118372,
+        "mean_fold_fit_time_sec": 1.6331389904022218,
+        "oof_macro_f1": 0.6345427451450459
+      },
+      "best_fold_details": {
+        "train_fold_scores": [
+          0.8159264419620853,
+          0.8202906025335954,
+          0.8135616870037534,
+          0.8176583533371137,
+          0.8191746300032205
+        ],
+        "val_fold_scores": [
+          0.6289073250027614,
+          0.6364681019694828,
+          0.6548011506721826,
+          0.6311134505832267,
+          0.6213441076003624
+        ],
+        "fit_times": [
+          1.6378870010375977,
+          1.6405949592590332,
+          1.6323246955871582,
+          1.634464979171753,
+          1.6204233169555664
+        ]
+      },
+      "per_class": {
+        "Easy": {
+          "Class": "Easy",
+          "Precision Mean": 0.6859380455058689,
+          "Precision Std": 0.016323563571709037,
+          "Recall Mean": 0.7000000000000001,
+          "Recall Std": 0.016747201258717818,
+          "F1 Mean": 0.692896983284432,
+          "F1 Std": 0.016513136037876363,
+          "OOF F1": 0.6928977975748577,
+          "Support": 4000
+        },
+        "Medium": {
+          "Class": "Medium",
+          "Precision Mean": 0.6091995328675295,
+          "Precision Std": 0.022361142406274622,
+          "Recall Mean": 0.46025,
+          "Recall Std": 0.018358410878940478,
+          "F1 Mean": 0.5242419970209259,
+          "F1 Std": 0.01843140073427929,
+          "OOF F1": 0.5242773743414495,
+          "Support": 4000
+        },
+        "Hard": {
+          "Class": "Hard",
+          "Precision Mean": 0.6237699857308387,
+          "Precision Std": 0.01083842209677024,
+          "Recall Mean": 0.76325,
+          "Recall Std": 0.01560248377662991,
+          "F1 Mean": 0.6864415011914515,
+          "F1 Std": 0.01092734491385582,
+          "OOF F1": 0.6864530635188308,
+          "Support": 4000
+        }
+      },
+      "tuning_grid": [
+        {
+          "Model": "LinearSVC",
+          "class_weight": "None",
+          "C": 0.01,
+          "Train Macro F1 Mean": 0.6537346452129325,
+          "Train Macro F1 Std": 0.0029952687348164214,
+          "Val Macro F1 Mean": 0.6002811781333139,
+          "Val Macro F1 Std": 0.008797718091452885,
+          "Train-Val Gap": 0.05345346707961864,
+          "Train-Val Gap Std": 0.01065071752695223,
+          "Mean Fold Fit Time (s)": 1.6298778057098389,
+          "Total 5-Fold Wall Time (s)": 2.7404667921364307
+        },
+        {
+          "Model": "LinearSVC",
+          "class_weight": "None",
+          "C": 0.05,
+          "Train Macro F1 Mean": 0.7333712843898549,
+          "Train Macro F1 Std": 0.0024194934700159675,
+          "Val Macro F1 Mean": 0.625515047321613,
+          "Val Macro F1 Std": 0.010599217013574344,
+          "Train-Val Gap": 0.10785623706824181,
+          "Train-Val Gap Std": 0.01100063214392213,
+          "Mean Fold Fit Time (s)": 1.6090403079986573,
+          "Total 5-Fold Wall Time (s)": 2.551278915721923
+        },
+        {
+          "Model": "LinearSVC",
+          "class_weight": "None",
+          "C": 0.1,
+          "Train Macro F1 Mean": 0.7851961450768445,
+          "Train Macro F1 Std": 0.0012328560524292964,
+          "Val Macro F1 Mean": 0.6335910714483877,
+          "Val Macro F1 Std": 0.013698840977931689,
+          "Train-Val Gap": 0.1516050736284569,
+          "Train-Val Gap Std": 0.014482998096038438,
+          "Mean Fold Fit Time (s)": 1.5903555870056152,
+          "Total 5-Fold Wall Time (s)": 2.539804416708648
+        },
+        {
+          "Model": "LinearSVC",
+          "class_weight": "None",
+          "C": 0.15,
+          "Train Macro F1 Mean": 0.8173223429679537,
+          "Train Macro F1 Std": 0.0026667165193118964,
+          "Val Macro F1 Mean": 0.6345268271656032,
+          "Val Macro F1 Std": 0.012568122183730336,
+          "Train-Val Gap": 0.1827955158023505,
+          "Train-Val Gap Std": 0.014462737194118372,
+          "Mean Fold Fit Time (s)": 1.6331389904022218,
+          "Total 5-Fold Wall Time (s)": 2.601335166953504
+        },
+        {
+          "Model": "LinearSVC",
+          "class_weight": "None",
+          "C": 0.2,
+          "Train Macro F1 Mean": 0.8412155050185521,
+          "Train Macro F1 Std": 0.0037627699032945976,
+          "Val Macro F1 Mean": 0.6334037688378207,
+          "Val Macro F1 Std": 0.014748122471450558,
+          "Train-Val Gap": 0.20781173618073162,
+          "Train-Val Gap Std": 0.01808562784797576,
+          "Mean Fold Fit Time (s)": 1.6554107666015625,
+          "Total 5-Fold Wall Time (s)": 2.606662207748741
+        },
+        {
+          "Model": "LinearSVC",
+          "class_weight": "None",
+          "C": 0.25,
+          "Train Macro F1 Mean": 0.8591242964562955,
+          "Train Macro F1 Std": 0.002492779295255899,
+          "Val Macro F1 Mean": 0.6320604420480547,
+          "Val Macro F1 Std": 0.012545960605853595,
+          "Train-Val Gap": 0.22706385440824092,
+          "Train-Val Gap Std": 0.014177485971489283,
+          "Mean Fold Fit Time (s)": 1.611561155319214,
+          "Total 5-Fold Wall Time (s)": 2.5569166247732937
+        },
+        {
+          "Model": "LinearSVC",
+          "class_weight": "None",
+          "C": 0.5,
+          "Train Macro F1 Mean": 0.913833065228474,
+          "Train Macro F1 Std": 0.001984659763458047,
+          "Val Macro F1 Mean": 0.6267870253278798,
+          "Val Macro F1 Std": 0.01205403104510205,
+          "Train-Val Gap": 0.2870460399005942,
+          "Train-Val Gap Std": 0.011822386158459864,
+          "Mean Fold Fit Time (s)": 1.747075605392456,
+          "Total 5-Fold Wall Time (s)": 2.6846218751743436
+        },
+        {
+          "Model": "LinearSVC",
+          "class_weight": "None",
+          "C": 1.0,
+          "Train Macro F1 Mean": 0.9559777826277965,
+          "Train Macro F1 Std": 0.0008730488575927179,
+          "Val Macro F1 Mean": 0.6154423437256211,
+          "Val Macro F1 Std": 0.00924600359736716,
+          "Train-Val Gap": 0.34053543890217525,
+          "Train-Val Gap Std": 0.009523481032391073,
+          "Mean Fold Fit Time (s)": 1.595315170288086,
+          "Total 5-Fold Wall Time (s)": 2.433538042008877
+        },
+        {
+          "Model": "LinearSVC",
+          "class_weight": "None",
+          "C": 2.0,
+          "Train Macro F1 Mean": 0.983391463076558,
+          "Train Macro F1 Std": 0.0009730900593254546,
+          "Val Macro F1 Mean": 0.6005063007529853,
+          "Val Macro F1 Std": 0.011980587969516048,
+          "Train-Val Gap": 0.3828851623235727,
+          "Train-Val Gap Std": 0.012595372172666144,
+          "Mean Fold Fit Time (s)": 1.6999022483825683,
+          "Total 5-Fold Wall Time (s)": 2.5440229577943683
+        }
+      ]
+    }
+  },
+  "section2_learning_curves": {
+    "LogisticRegression": {
+      "best_c": 0.75,
+      "train_fractions": [
+        0.1,
+        0.25,
+        0.5,
+        0.75,
+        1.0
+      ],
+      "train_sizes_abs": [
+        960,
+        2400,
+        4800,
+        7200,
+        9600
+      ],
+      "train_macro_f1_mean": [
+        0.9407452172653855,
+        0.8919299714709492,
+        0.8455121478004598,
+        0.8236509167078004,
+        0.8063747600231311
+      ],
+      "train_macro_f1_std": [
+        0.007905104714209172,
+        0.005560670848816464,
+        0.0031783850085594836,
+        0.00259737564528837,
+        0.0021756851757758723
+      ],
+      "val_macro_f1_mean": [
+        0.5647591946945514,
+        0.6018558693352234,
+        0.6179919536482409,
+        0.6269784844219286,
+        0.6348375709860572
+      ],
+      "val_macro_f1_std": [
+        0.00828896148316061,
+        0.012359194097436974,
+        0.012061513763447357,
+        0.009943137134785346,
+        0.013056219818510947
+      ],
+      "train_val_gap": [
+        0.37598602257083413,
+        0.2900741021357258,
+        0.2275201941522189,
+        0.19667243228587183,
+        0.17153718903707393
+      ]
+    },
+    "LinearSVC": {
+      "best_c": 0.15,
+      "train_fractions": [
+        0.1,
+        0.25,
+        0.5,
+        0.75,
+        1.0
+      ],
+      "train_sizes_abs": [
+        960,
+        2400,
+        4800,
+        7200,
+        9600
+      ],
+      "train_macro_f1_mean": [
+        0.9472200971156027,
+        0.9040264186485276,
+        0.8599149065072901,
+        0.8359872498846036,
+        0.8173223429679537
+      ],
+      "train_macro_f1_std": [
+        0.0071668788308123016,
+        0.006834134611545554,
+        0.0031927713500150183,
+        0.0019573990958787163,
+        0.0026667165193118964
+      ],
+      "val_macro_f1_mean": [
+        0.5645951252510248,
+        0.6010832573491705,
+        0.6167172321447002,
+        0.6280254325540593,
+        0.6345268271656032
+      ],
+      "val_macro_f1_std": [
+        0.007681900024481599,
+        0.010581134685247594,
+        0.011015123079598472,
+        0.009487946419307555,
+        0.012568122183730336
+      ],
+      "train_val_gap": [
+        0.3826249718645779,
+        0.30294316129935717,
+        0.24319767436258988,
+        0.2079618173305443,
+        0.18279551580235054
+      ]
+    }
+  },
+  "section3_merged_3class_cv": {
+    "dataset": {
+      "source": "taco_clean_combined.csv cleaned via E1 rules, excluding taco_val/taco_test, 80% of recovered easy added to taco_train",
+      "mapping": {
+        "easy": 0,
+        "medium": 1,
+        "medium_hard": 1,
+        "hard": 2,
+        "very_hard": 2
+      },
+      "total_rows": 23189,
+      "class_counts": {
+        "Easy": 7243,
+        "Medium": 8000,
+        "Hard": 7946
+      },
+      "imbalance_ratio": 1.1045,
+      "class_weight_used": "balanced"
+    },
+    "class_weight_sanity_check": [
+      {
+        "Model": "LogisticRegression",
+        "C": 0.75,
+        "Balanced Val F1": 0.6395504596213915,
+        "Unweighted Val F1": 0.6397039574464926,
+        "\u0394 (Balanced - Unweighted)": -0.000153497825101101
+      },
+      {
+        "Model": "LinearSVC",
+        "C": 0.2,
+        "Balanced Val F1": 0.6365986064337636,
+        "Unweighted Val F1": 0.6364741318686286,
+        "\u0394 (Balanced - Unweighted)": 0.00012447456513509092
+      }
+    ],
+    "LogisticRegression": {
+      "model_type": "LogisticRegression",
+      "class_weight": "balanced",
+      "dataset_size": 23189,
+      "best_c": 0.75,
+      "best_metrics": {
+        "train_macro_f1_mean": 0.7823851146939069,
+        "train_macro_f1_std": 0.002122833249469026,
+        "val_macro_f1_mean": 0.6395504596213915,
+        "val_macro_f1_std": 0.005754042907783017,
+        "train_val_gap_mean": 0.14283465507251544,
+        "train_val_gap_std": 0.0075513393798682755,
+        "mean_fold_fit_time_sec": 3.3904890060424804,
+        "oof_macro_f1": 0.6395618916468911
+      },
+      "best_fold_details": {
+        "train_fold_scores": [
+          0.7852219436024002,
+          0.7795744385063705,
+          0.7833615911620567,
+          0.7813261056513432,
+          0.7824414945473638
+        ],
+        "val_fold_scores": [
+          0.630663728207112,
+          0.6434783024753425,
+          0.642319741076227,
+          0.6443847808575596,
+          0.636905745490716
+        ],
+        "fit_times": [
+          3.3652000427246094,
+          3.4439191818237305,
+          3.410857915878296,
+          3.4075279235839844,
+          3.3249399662017822
+        ]
+      },
+      "per_class": {
+        "Easy": {
+          "Class": "Easy",
+          "Precision Mean": 0.7066740751994981,
+          "Precision Std": 0.008699752046940063,
+          "Recall Mean": 0.7374026285988813,
+          "Recall Std": 0.01766480954078478,
+          "F1 Mean": 0.721550467229939,
+          "F1 Std": 0.006481881595970517,
+          "OOF F1": 0.7216104843612782,
+          "Support": 7243
+        },
+        "Medium": {
+          "Class": "Medium",
+          "Precision Mean": 0.5690138403447713,
+          "Precision Std": 0.014595451821047873,
+          "Recall Mean": 0.46587499999999993,
+          "Recall Std": 0.009947125841166376,
+          "F1 Mean": 0.5122065289491212,
+          "F1 Std": 0.008945567372924516,
+          "OOF F1": 0.5121967979110836,
+          "Support": 8000
+        },
+        "Hard": {
+          "Class": "Hard",
+          "Precision Mean": 0.6423546998007448,
+          "Precision Std": 0.008606740356691128,
+          "Recall Mean": 0.7335773062445825,
+          "Recall Std": 0.007151832911490861,
+          "F1 Mean": 0.6848943826851139,
+          "F1 Std": 0.0050434047090634525,
+          "OOF F1": 0.6848783926683116,
+          "Support": 7946
+        }
+      },
+      "tuning_grid": [
+        {
+          "Model": "LogisticRegression",
+          "class_weight": "balanced",
+          "C": 0.1,
+          "Train Macro F1 Mean": 0.678371276414612,
+          "Train Macro F1 Std": 0.002518323828715632,
+          "Val Macro F1 Mean": 0.6191403162593523,
+          "Val Macro F1 Std": 0.008358669999653992,
+          "Train-Val Gap": 0.05923096015525979,
+          "Train-Val Gap Std": 0.010847610924935525,
+          "Mean Fold Fit Time (s)": 3.0029133319854737,
+          "Total 5-Fold Wall Time (s)": 4.744187666103244
+        },
+        {
+          "Model": "LogisticRegression",
+          "class_weight": "balanced",
+          "C": 0.25,
+          "Train Macro F1 Mean": 0.724535790698819,
+          "Train Macro F1 Std": 0.002177315201318581,
+          "Val Macro F1 Mean": 0.6339348476542545,
+          "Val Macro F1 Std": 0.006970207045245243,
+          "Train-Val Gap": 0.09060094304456454,
+          "Train-Val Gap Std": 0.008826235211787383,
+          "Mean Fold Fit Time (s)": 3.3212493896484374,
+          "Total 5-Fold Wall Time (s)": 5.057793791871518
+        },
+        {
+          "Model": "LogisticRegression",
+          "class_weight": "balanced",
+          "C": 0.5,
+          "Train Macro F1 Mean": 0.7605492097356163,
+          "Train Macro F1 Std": 0.002178582638151228,
+          "Val Macro F1 Mean": 0.637714116124265,
+          "Val Macro F1 Std": 0.0062358402328204915,
+          "Train-Val Gap": 0.1228350936113514,
+          "Train-Val Gap Std": 0.007734659150813358,
+          "Mean Fold Fit Time (s)": 3.3958420276641847,
+          "Total 5-Fold Wall Time (s)": 5.156028375029564
+        },
+        {
+          "Model": "LogisticRegression",
+          "class_weight": "balanced",
+          "C": 0.75,
+          "Train Macro F1 Mean": 0.7823851146939069,
+          "Train Macro F1 Std": 0.002122833249469026,
+          "Val Macro F1 Mean": 0.6395504596213915,
+          "Val Macro F1 Std": 0.005754042907783017,
+          "Train-Val Gap": 0.14283465507251544,
+          "Train-Val Gap Std": 0.0075513393798682755,
+          "Mean Fold Fit Time (s)": 3.3904890060424804,
+          "Total 5-Fold Wall Time (s)": 5.12156020803377
+        },
+        {
+          "Model": "LogisticRegression",
+          "class_weight": "balanced",
+          "C": 1.0,
+          "Train Macro F1 Mean": 0.7987367939888778,
+          "Train Macro F1 Std": 0.0032724467012414512,
+          "Val Macro F1 Mean": 0.6381896678534652,
+          "Val Macro F1 Std": 0.007136198804827229,
+          "Train-Val Gap": 0.16054712613541264,
+          "Train-Val Gap Std": 0.010237675203350944,
+          "Mean Fold Fit Time (s)": 3.5402526378631594,
+          "Total 5-Fold Wall Time (s)": 5.345999957993627
+        },
+        {
+          "Model": "LogisticRegression",
+          "class_weight": "balanced",
+          "C": 2.0,
+          "Train Macro F1 Mean": 0.8392077117663626,
+          "Train Macro F1 Std": 0.004105611371318887,
+          "Val Macro F1 Mean": 0.6358578423455741,
+          "Val Macro F1 Std": 0.008154303405049993,
+          "Train-Val Gap": 0.20334986942078842,
+          "Train-Val Gap Std": 0.011600027243169313,
+          "Mean Fold Fit Time (s)": 3.7130706310272217,
+          "Total 5-Fold Wall Time (s)": 5.671081750188023
+        },
+        {
+          "Model": "LogisticRegression",
+          "class_weight": "balanced",
+          "C": 5.0,
+          "Train Macro F1 Mean": 0.8890326164287753,
+          "Train Macro F1 Std": 0.0061210430584815205,
+          "Val Macro F1 Mean": 0.6266112443344914,
+          "Val Macro F1 Std": 0.00617332843565304,
+          "Train-Val Gap": 0.2624213720942838,
+          "Train-Val Gap Std": 0.009545027171131806,
+          "Mean Fold Fit Time (s)": 3.79461784362793,
+          "Total 5-Fold Wall Time (s)": 5.791788875125349
+        }
+      ]
+    },
+    "LinearSVC": {
+      "model_type": "LinearSVC",
+      "class_weight": "balanced",
+      "dataset_size": 23189,
+      "best_c": 0.2,
+      "best_metrics": {
+        "train_macro_f1_mean": 0.8062857565328041,
+        "train_macro_f1_std": 0.0026287373257099594,
+        "val_macro_f1_mean": 0.6365986064337636,
+        "val_macro_f1_std": 0.007070028025890117,
+        "train_val_gap_mean": 0.1696871500990405,
+        "train_val_gap_std": 0.009485393378086007,
+        "mean_fold_fit_time_sec": 3.278325653076172,
+        "oof_macro_f1": 0.6366066299534968
+      },
+      "best_fold_details": {
+        "train_fold_scores": [
+          0.8089223811049293,
+          0.8029458847187888,
+          0.8065790657271285,
+          0.8043268803730035,
+          0.8086545707401712
+        ],
+        "val_fold_scores": [
+          0.625789877472699,
+          0.6448386931948153,
+          0.6366993658412247,
+          0.6402981267039546,
+          0.6353669689561251
+        ],
+        "fit_times": [
+          3.245481252670288,
+          3.320553779602051,
+          3.275367021560669,
+          3.287034273147583,
+          3.2631919384002686
+        ]
+      },
+      "per_class": {
+        "Easy": {
+          "Class": "Easy",
+          "Precision Mean": 0.6976987665408547,
+          "Precision Std": 0.006759575723243017,
+          "Recall Mean": 0.7452720298624694,
+          "Recall Std": 0.019250754260837572,
+          "F1 Mean": 0.7205639022294923,
+          "F1 Std": 0.008376618907119915,
+          "OOF F1": 0.7206461517922702,
+          "Support": 7243
+        },
+        "Medium": {
+          "Class": "Medium",
+          "Precision Mean": 0.5779684102410851,
+          "Precision Std": 0.017156802843670046,
+          "Recall Mean": 0.442875,
+          "Recall Std": 0.00725646263685,
+          "F1 Mean": 0.5013870180951849,
+          "F1 Std": 0.008631975185538354,
+          "OOF F1": 0.5013442762133862,
+          "Support": 8000
+        },
+        "Hard": {
+          "Class": "Hard",
+          "Precision Mean": 0.637291366506022,
+          "Precision Std": 0.009157778767042983,
+          "Recall Mean": 0.747168703072618,
+          "Recall Std": 0.008233766980506542,
+          "F1 Mean": 0.687844898976614,
+          "F1 Std": 0.007636320579806211,
+          "OOF F1": 0.6878294618548341,
+          "Support": 7946
+        }
+      },
+      "tuning_grid": [
+        {
+          "Model": "LinearSVC",
+          "class_weight": "balanced",
+          "C": 0.01,
+          "Train Macro F1 Mean": 0.6468637418636484,
+          "Train Macro F1 Std": 0.002670872528769236,
+          "Val Macro F1 Mean": 0.6038017255672873,
+          "Val Macro F1 Std": 0.006526873068699737,
+          "Train-Val Gap": 0.04306201629636106,
+          "Train-Val Gap Std": 0.008976013261651565,
+          "Mean Fold Fit Time (s)": 3.0427647113800047,
+          "Total 5-Fold Wall Time (s)": 4.750052999705076
+        },
+        {
+          "Model": "LinearSVC",
+          "class_weight": "balanced",
+          "C": 0.05,
+          "Train Macro F1 Mean": 0.7250577073672174,
+          "Train Macro F1 Std": 0.0014549002630966075,
+          "Val Macro F1 Mean": 0.6303638543772487,
+          "Val Macro F1 Std": 0.004891496807066058,
+          "Train-Val Gap": 0.09469385298996871,
+          "Train-Val Gap Std": 0.006166461477664161,
+          "Mean Fold Fit Time (s)": 3.0736395359039306,
+          "Total 5-Fold Wall Time (s)": 4.8507405407726765
+        },
+        {
+          "Model": "LinearSVC",
+          "class_weight": "balanced",
+          "C": 0.1,
+          "Train Macro F1 Mean": 0.7651742882720526,
+          "Train Macro F1 Std": 0.0018321173112401882,
+          "Val Macro F1 Mean": 0.6362114912250131,
+          "Val Macro F1 Std": 0.004423867491383934,
+          "Train-Val Gap": 0.12896279704703945,
+          "Train-Val Gap Std": 0.005862191838296147,
+          "Mean Fold Fit Time (s)": 3.1811358451843263,
+          "Total 5-Fold Wall Time (s)": 5.50778541713953
+        },
+        {
+          "Model": "LinearSVC",
+          "class_weight": "balanced",
+          "C": 0.15,
+          "Train Macro F1 Mean": 0.7894645172019561,
+          "Train Macro F1 Std": 0.0027853700402498765,
+          "Val Macro F1 Mean": 0.636254465604538,
+          "Val Macro F1 Std": 0.005362914572199478,
+          "Train-Val Gap": 0.15321005159741802,
+          "Train-Val Gap Std": 0.007871671691228386,
+          "Mean Fold Fit Time (s)": 3.229570817947388,
+          "Total 5-Fold Wall Time (s)": 4.975169749930501
+        },
+        {
+          "Model": "LinearSVC",
+          "class_weight": "balanced",
+          "C": 0.2,
+          "Train Macro F1 Mean": 0.8062857565328041,
+          "Train Macro F1 Std": 0.0026287373257099594,
+          "Val Macro F1 Mean": 0.6365986064337636,
+          "Val Macro F1 Std": 0.007070028025890117,
+          "Train-Val Gap": 0.1696871500990405,
+          "Train-Val Gap Std": 0.009485393378086007,
+          "Mean Fold Fit Time (s)": 3.278325653076172,
+          "Total 5-Fold Wall Time (s)": 5.088758625090122
+        },
+        {
+          "Model": "LinearSVC",
+          "class_weight": "balanced",
+          "C": 0.25,
+          "Train Macro F1 Mean": 0.8203091760204112,
+          "Train Macro F1 Std": 0.002270572394842978,
+          "Val Macro F1 Mean": 0.6352417549746073,
+          "Val Macro F1 Std": 0.005868955844419222,
+          "Train-Val Gap": 0.18506742104580376,
+          "Train-Val Gap Std": 0.007685700943174382,
+          "Mean Fold Fit Time (s)": 3.4351134300231934,
+          "Total 5-Fold Wall Time (s)": 5.223380083683878
+        },
+        {
+          "Model": "LinearSVC",
+          "class_weight": "balanced",
+          "C": 0.5,
+          "Train Macro F1 Mean": 0.8595871794839534,
+          "Train Macro F1 Std": 0.002902517937084665,
+          "Val Macro F1 Mean": 0.6289516927906413,
+          "Val Macro F1 Std": 0.0067973681541953716,
+          "Train-Val Gap": 0.23063548669331208,
+          "Train-Val Gap Std": 0.009287411624068032,
+          "Mean Fold Fit Time (s)": 3.484776735305786,
+          "Total 5-Fold Wall Time (s)": 5.230203417129815
+        },
+        {
+          "Model": "LinearSVC",
+          "class_weight": "balanced",
+          "C": 1.0,
+          "Train Macro F1 Mean": 0.8941858638189505,
+          "Train Macro F1 Std": 0.0034081679187082494,
+          "Val Macro F1 Mean": 0.6212058303595853,
+          "Val Macro F1 Std": 0.004816583876993209,
+          "Train-Val Gap": 0.27298003345936517,
+          "Train-Val Gap Std": 0.007703777467020319,
+          "Mean Fold Fit Time (s)": 4.201986503601074,
+          "Total 5-Fold Wall Time (s)": 5.989012167323381
+        },
+        {
+          "Model": "LinearSVC",
+          "class_weight": "balanced",
+          "C": 2.0,
+          "Train Macro F1 Mean": 0.9257421183679442,
+          "Train Macro F1 Std": 0.002536168099625288,
+          "Val Macro F1 Mean": 0.6102893103337802,
+          "Val Macro F1 Std": 0.0050538542627584565,
+          "Train-Val Gap": 0.315452808034164,
+          "Train-Val Gap Std": 0.007099434678588566,
+          "Mean Fold Fit Time (s)": 3.748843955993652,
+          "Total 5-Fold Wall Time (s)": 5.586436708457768
+        }
+      ]
+    }
+  },
+  "artifacts": {
+    "learning_curves_figure": "reports/step1_learning_curves.png",
+    "results_json": "results/step1_cv_results.json",
+    "summary_report": "reports/step1_cv_learning_curve_report.md"
+  }
+}
