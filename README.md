@@ -2,7 +2,7 @@
 
 This project prepares a text classification dataset for predicting the difficulty of **competitive programming problems** from their title and description. It uses five ordered classes: `easy`, `medium`, `medium_hard`, `hard`, and `very_hard`. Despite the repository name, the current data describes programming contest problems, not workplace software tickets or development time.
 
-The repository contains data collection, cleaning, TF-IDF features, and the E4 SVM experiment. An inference application is not yet included.
+The repository contains data collection, cleaning, TF-IDF features, modeling experiments, a FastAPI inference backend (`backend/`), and a React + Vite frontend (`src/`).
 
 ## Data and labels
 
@@ -43,6 +43,8 @@ The saved E1 metadata records **28,987** cleaned problems: **23,189** training, 
 | `notebooks/04_TFIDF_SVM.ipynb` | Run E4 SVM selection, comparison, error analysis, and report. |
 | `scripts/train_tfidf_svm.py` | Rerun the same E4 experiment from the command line. |
 | `results/e4_tfidf_svm_summary.md` | Report-ready table produced from the E4 run. |
+| `backend/` | FastAPI inference server (`main.py`, `requirements.txt`, `tracked_tasks.json`) serving the trained TF-IDF + Logistic Regression / Linear SVM models. |
+| `src/` | React + Vite frontend web application connected to the FastAPI backend. |
 | `data/` | Local downloads, intermediate CSVs, splits, and feature artifacts; ignored by Git. |
 
 ## Setup and workflow
@@ -85,6 +87,32 @@ python scripts/train_tfidf_svm.py --features-dir data/features/tfidf --out-dir d
 Outputs are in `data/models/tfidf_svm/`; see `results/e4_tfidf_svm_summary.md` for the observed validation/test table. The stratified random split is **not source-held-out**, so the reported scores do not establish performance on unseen sources.
 
 In the saved run, all six linear configurations converged. `C=0.1`, `class_weight="balanced"` won validation macro-F1. Its train/validation/test macro-F1 was **0.6657 / 0.4530 / 0.4411**, and accuracy was **0.6925 / 0.5074 / 0.4988**. The optional RBF model used train-only 300-component SVD after its sparse pilot estimated about 233 seconds for a full fit. Its train/validation/test macro-F1 was **0.7401 / 0.4711 / 0.4623**, and accuracy was **0.7527 / 0.5074 / 0.5012**. Its validation macro-F1 gain was **0.0181**; its final fit took about 48 seconds versus under 1 second for linear. These results describe one split, so a small gain should be treated cautiously.
+
+## Running the Web App (Backend + Frontend)
+
+### 1. Start the FastAPI Backend
+
+From the repository root:
+
+```bash
+pip install -r backend/requirements.txt
+uvicorn backend.main:app --reload --host 127.0.0.1 --port 8000
+```
+
+- Health check: `http://localhost:8000/health`
+- Interactive API docs: `http://localhost:8000/docs`
+
+### 2. Start the Frontend (`src/`)
+
+Open a second terminal, navigate into `src/`, install dependencies, and start the Vite dev server:
+
+```bash
+cd src
+npm install
+npm run dev
+```
+
+- Frontend UI: `http://localhost:3000` (connects to `http://localhost:8000` by default; configurable via `VITE_API_URL` or the in-app **Settings** page).
 
 ## Reproducibility notes
 
