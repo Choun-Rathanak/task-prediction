@@ -1,0 +1,6 @@
+{
+  "name": "Competitive Programming Difficulty Predictor",
+  "description": "Enter a programming problem title and description to estimate its difficulty.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
