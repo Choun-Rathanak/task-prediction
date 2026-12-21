@@ -2,13 +2,14 @@
 
 This project builds and evaluates machine learning pipelines for **3-class difficulty classification** (`Easy`, `Medium`, `Hard`) of **competitive programming problems** from their title, problem statement, and sample input/output pairs. Despite the repository name, the dataset consists of programming contest problems rather than workplace software tickets or engineering time estimates.
 
-The repository covers the full 3-class modeling lifecycle:
+The repository covers the full 3-class modeling lifecycle plus a web application:
 - **Data collection, cleaning, and EDA** (`E0–E2`)
 - **Balanced 3-class TF-IDF baselines** (`E3` Logistic Regression, `E4` Linear SVM, `E5` Train/Val/Test analysis)
 - **v1 Iterative Modeling Pipeline (`Steps 1–6`):** leak-free 5-fold CV, full-data 3-class merging (`23,189` training rows), domain & character-n-gram feature engineering, Head+Tail `BAAI/bge-base-en-v1.5` dense embeddings, Frank & Hall ordinal modeling, regularized LightGBM + Linear Ordinal ensembling, website shortcut auditing, and one-time held-out test evaluation
 - **v2 Cycle (in progress):** a locked leak-free 5-fold CV harness (`src/v2_cv_harness.py`), experiment tracker (`results/v2_experiment_tracker.csv`), lightweight CPU-only ordinal benchmarks, Markdown-proxy auditing, and `ModernBERT-base` ordinal fine-tuning
+- **Web Application (`backend/` & `src/`):** a FastAPI inference backend (`backend/`) and a React + Vite frontend (`src/`)
 
-The trained v1 final ensemble is serialized to `artifacts/step6_final_ensemble_bundle.joblib` (git-ignored), though a standalone inference API/web app is not yet included.
+The trained v1 final ensemble is serialized to `artifacts/step6_final_ensemble_bundle.joblib` (git-ignored).
 
 ---
 
@@ -110,6 +111,8 @@ From `reports/step6_final_evaluation_report.md` and `results/step6_final_test_re
 | `scripts/augment_taco_balanced.py` | Augment base TACO with locally supplied extra competitive programming sources. |
 | `scripts/convert_problems_jsonl_to_csv.py` | Convert optional `problems_data.jsonl` source files to CSV. |
 | `scripts/exp_lightweight_ordinal.py` | CPU-only, low-parameter 3-class 5-fold CV ordinal benchmarks (Ridge, LR, LinearSVC, Residual MLP, Word TF-IDF+Numeric SVM) on cached BGE + numeric features. |
+| `backend/` | FastAPI inference server (`main.py`, `dataset_service.py`, `requirements.txt`, `tracked_tasks.json`) serving the trained TF-IDF + Logistic Regression / Linear SVM models. |
+| `src/` | React + Vite frontend web application connected to the FastAPI backend (alongside shared `v2_*.py` Python modeling utilities). |
 
 ### Notebooks
 
@@ -180,6 +183,34 @@ python -m pip install datasets pyarrow
    ```
 4. **Using the v2 CV harness in new 3-class experiments:**
    Import `load_v2_training_data`, `load_v2_folds`, `evaluate_cv_predictions`, and `log_v2_experiment` from `src/v2_cv_harness.py` so every v2 experiment shares the exact `artifacts/v2_cv_folds.npy` splits and logs 3-class OOF predictions into `results/v2_oof/` and `results/v2_experiment_tracker.csv`.
+
+---
+
+## Running the Web App (Backend + Frontend)
+
+### 1. Start the FastAPI Backend
+
+From the repository root:
+
+```bash
+pip install -r backend/requirements.txt
+uvicorn backend.main:app --reload --host 127.0.0.1 --port 8000
+```
+
+- Health check: `http://localhost:8000/health`
+- Interactive API docs: `http://localhost:8000/docs`
+
+### 2. Start the Frontend (`src/`)
+
+Open a second terminal, navigate into `src/`, install dependencies, and start the Vite dev server:
+
+```bash
+cd src
+npm install
+npm run dev
+```
+
+- Frontend UI: `http://localhost:3000` (connects to `http://localhost:8000` by default; configurable via `VITE_API_URL` or the in-app **Settings** page).
 
 ---
 
