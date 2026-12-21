@@ -41,6 +41,12 @@ export interface SampleProblem {
   description: string;
   difficulty: KnownDifficultyClass;
   score: number;
+  split?: string;
+}
+
+export interface DatasetProblemsResponse {
+  totalMatches: number;
+  items: SampleProblem[];
 }
 
 export interface DatasetSummaryPayload {
@@ -50,6 +56,10 @@ export interface DatasetSummaryPayload {
   trainCount: number;
   validationCount: number;
   testCount: number;
+  beforePreprocessingDetail?: string;
+  afterPreprocessingDetail?: string;
+  datasetName?: string;
+  totalMatchingSamples?: number;
   classDistribution: ClassDistributionItem[];
   sampleProblems: SampleProblem[];
 }

@@ -8,11 +8,16 @@ import re
 from typing import Literal
 import uuid
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 import joblib
 import numpy as np
 from pydantic import BaseModel, Field
+
+try:
+    from backend.dataset_service import DEFAULT_SAMPLE_LIMIT, DatasetCatalog
+except ImportError:
+    from dataset_service import DEFAULT_SAMPLE_LIMIT, DatasetCatalog
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 TRACKED_TASKS_PATH = Path(__file__).resolve().parent / "tracked_tasks.json"
@@ -109,6 +114,7 @@ for key, path in MODEL_PATHS.items():
         models[key] = joblib.load(path)
 
 prediction_history: list[dict] = load_tracked_tasks()
+dataset_catalog = DatasetCatalog()
 
 
 @app.get("/health")
@@ -173,3 +179,21 @@ def predict(payload: PredictionRequest) -> PredictionResponse:
 @app.get("/history")
 def get_history() -> list[dict]:
     return prediction_history
+
+
+@app.get("/dataset-summary")
+def get_dataset_summary() -> dict:
+    return dataset_catalog.get_summary()
+
+
+@app.get("/dataset-problems")
+def get_dataset_problems(
+    search: str = Query(default=""),
+    difficulty: str = Query(default="all"),
+    limit: int = Query(default=DEFAULT_SAMPLE_LIMIT, ge=1, le=200),
+) -> dict:
+    return dataset_catalog.search_problems(
+        search=search,
+        difficulty=difficulty,
+        limit=limit,
+    )

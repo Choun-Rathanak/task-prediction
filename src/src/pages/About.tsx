@@ -121,21 +121,21 @@ export default function About() {
         </h2>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5 text-sm">
           <div className="space-y-1">
-            <h3 className="font-semibold text-zinc-900 dark:text-zinc-100">Training (70%)</h3>
+            <h3 className="font-semibold text-zinc-900 dark:text-zinc-100">Training (80%)</h3>
             <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
               Used to fit the TF-IDF vocabulary and learn model weights for each
               difficulty class.
             </p>
           </div>
           <div className="space-y-1">
-            <h3 className="font-semibold text-zinc-900 dark:text-zinc-100">Validation (15%)</h3>
+            <h3 className="font-semibold text-zinc-900 dark:text-zinc-100">Validation (10%)</h3>
             <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
               Used to tune regularization strength, n-gram ranges, and select the best
               model family without touching the final test set.
             </p>
           </div>
           <div className="space-y-1">
-            <h3 className="font-semibold text-zinc-900 dark:text-zinc-100">Testing (15%)</h3>
+            <h3 className="font-semibold text-zinc-900 dark:text-zinc-100">Testing (10%)</h3>
             <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
               Held out completely until final evaluation to measure unbiased performance
               on unseen competitive programming problems.

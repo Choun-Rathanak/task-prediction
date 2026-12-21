@@ -9,6 +9,7 @@ import {
 import {
   FALLBACK_DATASET_SUMMARY,
   FALLBACK_METRICS,
+  type DatasetProblemsResponse,
   type DatasetSummaryPayload,
   type MetricsPayload,
 } from '../utils/fallbackData';
@@ -184,6 +185,18 @@ export async function fetchDatasetSummary(overrideUrl?: string): Promise<Dataset
       trainCount: data.trainCount ?? 0,
       validationCount: data.validationCount ?? 0,
       testCount: data.testCount ?? 0,
+      ...(typeof data.beforePreprocessingDetail === 'string'
+        ? { beforePreprocessingDetail: data.beforePreprocessingDetail }
+        : {}),
+      ...(typeof data.afterPreprocessingDetail === 'string'
+        ? { afterPreprocessingDetail: data.afterPreprocessingDetail }
+        : {}),
+      ...(typeof data.datasetName === 'string'
+        ? { datasetName: data.datasetName }
+        : {}),
+      ...(typeof data.totalMatchingSamples === 'number'
+        ? { totalMatchingSamples: data.totalMatchingSamples }
+        : {}),
       classDistribution: data.classDistribution,
       sampleProblems: Array.isArray(data.sampleProblems)
         ? data.sampleProblems
@@ -191,6 +204,52 @@ export async function fetchDatasetSummary(overrideUrl?: string): Promise<Dataset
     };
   } catch {
     return FALLBACK_DATASET_SUMMARY;
+  }
+}
+
+export async function fetchDatasetProblems(options?: {
+  search?: string;
+  difficulty?: string;
+  limit?: number;
+  apiUrl?: string;
+  signal?: AbortSignal;
+}): Promise<DatasetProblemsResponse | null> {
+  const apiUrl = getActiveApiBaseUrl(options?.apiUrl);
+  const params = new URLSearchParams();
+  if (options?.search && options.search.trim()) {
+    params.set('search', options.search.trim());
+  }
+  if (options?.difficulty && options.difficulty !== 'all') {
+    params.set('difficulty', options.difficulty);
+  }
+  if (typeof options?.limit === 'number' && Number.isFinite(options.limit)) {
+    params.set('limit', String(options.limit));
+  }
+  const queryString = params.toString();
+  const endpoint = `${apiUrl}/dataset-problems${queryString ? `?${queryString}` : ''}`;
+
+  try {
+    const response = await fetch(endpoint, {
+      method: 'GET',
+      headers: { Accept: 'application/json' },
+      signal: options?.signal,
+    });
+    if (!response.ok) {
+      return null;
+    }
+    const data = (await response.json()) as Partial<DatasetProblemsResponse>;
+    if (!Array.isArray(data.items) || typeof data.totalMatches !== 'number') {
+      return null;
+    }
+    return {
+      totalMatches: data.totalMatches,
+      items: data.items,
+    };
+  } catch (err) {
+    if (err instanceof DOMException && err.name === 'AbortError') {
+      throw err;
+    }
+    return null;
   }
 }
 
