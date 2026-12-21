@@ -22,3 +22,4 @@ data/
 *.zip
 *.joblib
 *.pkl
+*.pt
