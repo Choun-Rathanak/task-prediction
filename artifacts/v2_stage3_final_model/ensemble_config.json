@@ -1,0 +1,104 @@
+{
+  "model_name": "v2_stage3_multi_encoder_ordinal_simplex",
+  "exp_id_cv": "v2_opt2_gte15b_ens_simplex",
+  "exp_id_test": "v2_opt2_final_test_simplex",
+  "classes": {
+    "0": "Easy",
+    "1": "Medium",
+    "2": "Hard"
+  },
+  "required_encoders": {
+    "gte": "Alibaba-NLP/gte-Qwen2-1.5B-instruct (1536-d, L2-normalized)",
+    "qwen": "Qwen/Qwen3-Embedding-0.6B (1024-d, L2-normalized)",
+    "bge": "BAAI/bge-base-en-v1.5 (768-d, L2-normalized)"
+  },
+  "domain_columns_40": [
+    "title_word_count",
+    "desc_word_count",
+    "desc_chars_per_word",
+    "desc_line_count",
+    "has_mod_1e9_7",
+    "has_mod_998244353",
+    "mod_word_count",
+    "count_le",
+    "count_ge",
+    "count_lt",
+    "count_gt",
+    "count_caret",
+    "count_percent",
+    "count_sum",
+    "count_prod",
+    "num_samples",
+    "avg_input_chars",
+    "avg_output_chars",
+    "avg_input_lines",
+    "avg_output_lines",
+    "algo_queries_ds",
+    "algo_graph_tree",
+    "algo_dp_prob",
+    "algo_bitwise_nt",
+    "algo_special",
+    "io_yes_no",
+    "io_float_precision",
+    "io_multi_testcase",
+    "has_parsed_constraint",
+    "max_constraint_log10",
+    "bound_le_1e2",
+    "bound_1e3_to_1e4",
+    "bound_around_1e5",
+    "bound_1e9_to_1e18",
+    "inter_constraint_graph_tree",
+    "inter_constraint_dp_prob",
+    "inter_constraint_queries_ds",
+    "math_symbol_density",
+    "io_char_ratio",
+    "has_any_mod"
+  ],
+  "platt_calibrators": {
+    "svm": {
+      "p1": {
+        "a": 1.0722313434247293,
+        "b": -0.0379519698580069
+      },
+      "p2": {
+        "a": 1.0674445551048508,
+        "b": 0.027041220708503424
+      }
+    },
+    "mlp": {
+      "p1": {
+        "a": 1.0312280127826032,
+        "b": 0.07894581590954003
+      },
+      "p2": {
+        "a": 1.0120296993159192,
+        "b": -0.12130345301182575
+      }
+    }
+  },
+  "simplex_weights": {
+    "w1": {
+      "svm": 0.307483,
+      "mlp": 0.692517
+    },
+    "w2": {
+      "svm": 0.300152,
+      "mlp": 0.699848
+    }
+  },
+  "locked_cutoffs": [
+    0.48,
+    0.5
+  ],
+  "reference_metrics": {
+    "train_100pct_acc": 0.772,
+    "train_100pct_macro_f1": 0.775,
+    "cv_5fold_val_acc": 0.6902,
+    "cv_5fold_val_macro_f1": 0.694,
+    "held_out_test_acc": 0.6624,
+    "held_out_test_macro_f1": 0.6687,
+    "held_out_test_medium_f1": 0.5898,
+    "held_out_test_qwk": 0.6705,
+    "held_out_test_severe_err_rate": 0.01243
+  }
+}

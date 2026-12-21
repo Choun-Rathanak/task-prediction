@@ -1,0 +1,961 @@
+{
+  "metadata": {
+    "fast_demo": true,
+    "random_seed": 42,
+    "torch_device": "cpu",
+    "task_type": "3-class ordered difficulty classification (Easy=0, Medium=1, Hard=2)",
+    "diagram_mapping": [
+      {
+        "step": "STEP 01",
+        "diagram_label": "Data Collection",
+        "diagram_desc": "Gather historical task completion records.",
+        "repo_reality": "Load competitive programming problems from BAAI/TACO + augmented sources (29,029 combined -> 23,189 merged 3-class training rows; 2,494 locked test rows) labeled Easy=0, Medium=1, Hard=2."
+      },
+      {
+        "step": "STEP 02",
+        "diagram_label": "Data Preprocessing",
+        "diagram_desc": "Clean data and handle missing values.",
+        "repo_reality": "Drop short/conflicting/duplicate problems, handle empty sample_io ('[]'), and strip platform/Markdown/LaTeX formatting shortcuts while preserving math constraints."
+      },
+      {
+        "step": "STEP 03",
+        "diagram_label": "Feature Engineering",
+        "diagram_desc": "Extract relevant task features.",
+        "repo_reality": "Combine 40 numeric domain/constraint/interaction features, pruned Word+Char TF-IDF (fit strictly on train folds), and 3 cached dense encoders (BGE 768-d, Qwen3 1024-d, gte-Qwen2-1.5B 1536-d)."
+      },
+      {
+        "step": "STEP 04",
+        "diagram_label": "Dataset Splitting",
+        "diagram_desc": "Divide data into training, validation, and testing sets.",
+        "repo_reality": "Use locked 5-fold Stratified CV (artifacts/v2_cv_folds.npy) across 23,189 training rows with zero train/val overlap; keep taco_test.csv (2,494 rows, 0 description overlap) strictly locked."
+      },
+      {
+        "step": "STEP 05",
+        "diagram_label": "Model Selection",
+        "diagram_desc": "Choose suitable regression algorithms.",
+        "repo_reality": "Compare our two best 2-threshold ordinal ensembles head-to-head on locked 5-fold CV: Logistic Regression Ensemble (LR + LightGBM) vs. Linear SVM Ensemble (Linear SVM + MLP). Relates to regression via Logistic Regression and cumulative ordinal thresholds p1=P(y>=1), p2=P(y>=2)."
+      },
+      {
+        "step": "STEP 06",
+        "diagram_label": "Model Training",
+        "diagram_desc": "Train algorithms to learn task duration patterns.",
+        "repo_reality": "Train models inside leak-free 5-fold CV to learn algorithmic difficulty patterns, tune ordinal cutoffs strictly inside inner folds, and evaluate Macro F1, Medium F1, QWK, Severe +/-2 Error Rate, and Train-Val gap."
+      }
+    ]
+  },
+  "step01_data_collection": {
+    "upstream": {
+      "taco_clean_combined_rows": 29029,
+      "taco_clean_combined_cols": [
+        "title",
+        "description",
+        "sample_io",
+        "problem_class",
+        "problem_score"
+      ],
+      "taco_clean_combined_nulls": {
+        "title": 0,
+        "description": 0,
+        "sample_io": 0,
+        "problem_class": 0,
+        "problem_score": 0
+      },
+      "taco_clean_combined_empty_sample_io": 2005,
+      "taco_clean_combined_raw_5class": {
+        "easy": 9073,
+        "medium": 5011,
+        "medium_hard": 5008,
+        "hard": 5002,
+        "very_hard": 4935
+      },
+      "taco_clean_combined_3class": {
+        "Easy": 9073,
+        "Medium": 10019,
+        "Hard": 9937
+      },
+      "taco_train_base_rows": 19946,
+      "taco_train_base_nulls": {
+        "title": 0,
+        "description": 0,
+        "sample_io": 0,
+        "problem_class": 0,
+        "problem_score": 0
+      }
+    },
+    "train_audit": {
+      "n_train_rows": 23189,
+      "n_columns": 31,
+      "core_columns": [
+        "title_raw",
+        "description_raw",
+        "sample_io",
+        "y_3class",
+        "label_name"
+      ],
+      "null_counts_core": {
+        "title_raw": 0,
+        "description_raw": 0,
+        "sample_io": 0,
+        "y_3class": 0,
+        "label_name": 0
+      },
+      "empty_sample_io_count": 1647,
+      "empty_sample_io_pct": 7.1,
+      "class_distribution": {
+        "Easy": {
+          "class_id": 0,
+          "count": 7243,
+          "pct": 31.23
+        },
+        "Medium": {
+          "class_id": 1,
+          "count": 8000,
+          "pct": 34.5
+        },
+        "Hard": {
+          "class_id": 2,
+          "count": 7946,
+          "pct": 34.27
+        }
+      },
+      "title_word_count": {
+        "median": 3.0,
+        "mean": 3.36,
+        "p90": 7.0,
+        "max": 19
+      },
+      "desc_word_count": {
+        "median": 209.0,
+        "mean": 214.4,
+        "p90": 373.0,
+        "max": 640
+      },
+      "per_class_desc_words": {
+        "Easy": {
+          "median": 171.0,
+          "mean": 183.8,
+          "p90": 344.8000000000002
+        },
+        "Medium": {
+          "median": 192.0,
+          "mean": 202.0,
+          "p90": 368.0
+        },
+        "Hard": {
+          "median": 259.0,
+          "mean": 254.7,
+          "p90": 385.0
+        }
+      }
+    },
+    "test_readonly_schema": {
+      "status": "READ_ONLY_LOCKED",
+      "n_test_rows": 2494,
+      "columns": [
+        "title",
+        "description",
+        "sample_io",
+        "problem_class",
+        "problem_score"
+      ],
+      "null_counts": {
+        "title": 0,
+        "description": 0,
+        "sample_io": 0,
+        "problem_class": 0,
+        "problem_score": 0
+      },
+      "empty_sample_io_count": 166,
+      "class_distribution": {
+        "Easy": {
+          "count": 500,
+          "pct": 20.05
+        },
+        "Medium": {
+          "count": 1000,
+          "pct": 40.1
+        },
+        "Hard": {
+          "count": 994,
+          "pct": 39.86
+        }
+      }
+    }
+  },
+  "step02_data_preprocessing": {
+    "validation": {
+      "passed": true,
+      "n_rows": 23189,
+      "null_title_clean": 0,
+      "null_desc_clean": 0,
+      "empty_desc_clean": 0
+    },
+    "audit": {
+      "n_train_rows": 23189,
+      "rows_modified_by_v2_cleaner": 14299,
+      "rows_modified_pct": 61.66,
+      "empty_sample_io_handled_as_zeros": 1647,
+      "empty_sample_io_pct": 7.1,
+      "artifact_cleanup": {
+        "Platform section headers (---Sec---)": {
+          "before": 7065,
+          "before_pct": 30.47,
+          "after": 0,
+          "removed": 7065
+        },
+        "Inline backticks (`code`)": {
+          "before": 1670,
+          "before_pct": 7.2,
+          "after": 0,
+          "removed": 1670
+        },
+        "LaTeX commands (\\le, \\sum, ...)": {
+          "before": 1542,
+          "before_pct": 6.65,
+          "after": 0,
+          "removed": 1542
+        },
+        "Markdown code fences (```)": {
+          "before": 1243,
+          "before_pct": 5.36,
+          "after": 0,
+          "removed": 1243
+        },
+        "Placeholder [IMAGE] tokens": {
+          "before": 928,
+          "before_pct": 4.0,
+          "after": 0,
+          "removed": 928
+        },
+        "HTML tags (<p>, <br>, ...)": {
+          "before": 2,
+          "before_pct": 0.01,
+          "after": 0,
+          "removed": 2
+        }
+      },
+      "upstream_row_filtering": {
+        "raw_combined_rows": 29029,
+        "dropped_short_rows": 3,
+        "dropped_conflicting_label_rows": 13,
+        "dropped_duplicate_descriptions": 26,
+        "unique_clean_pool_rows": 28987
+      },
+      "markdown_proxy_audit": {
+        "rows_modified_md_audit": 8749,
+        "rows_modified_md_pct": 37.73,
+        "v1_ensemble_cv_f1_delta": -0.009794
+      }
+    },
+    "before_after_example": {
+      "row_idx": "166",
+      "title": "Moamen and XOR",
+      "label": "Medium",
+      "raw_snippet": "Moamen and Ezzat are playing a game. They create an array a of n non-negative integers where every element is less than 2^k . Moamen wins if a_1 \\& a_2 \\& a_3 \\& ... \\& a_n >= a_1 \\oplus a_2 \\oplus a_3 \\oplus ... \\oplus a_n . Here...",
+      "clean_snippet": "Moamen and Ezzat are playing a game. They create an array a of n non-negative integers where every element is less than 2^k . Moamen wins if a_1 & a_2 & a_3 & ... & a_n >= a_1 a_2 a_3 ... a_n . Here & denotes the bitwise AND opera..."
+    }
+  },
+  "step03_feature_engineering": {
+    "domain_audit": {
+      "source": "artifacts/v2_train_domain_features.csv",
+      "n_rows": 23189,
+      "n_base_features": 34,
+      "n_interactions_added": 6,
+      "dropped_collinear_interactions": 0,
+      "interaction_names": [
+        "inter_constraint_graph_tree",
+        "inter_constraint_dp_prob",
+        "inter_constraint_queries_ds",
+        "math_symbol_density",
+        "io_char_ratio",
+        "has_any_mod"
+      ],
+      "n_total_domain_features": 40
+    },
+    "feature_summary": {
+      "domain_total_features": 40,
+      "domain_subgroups": {
+        "Length, math & sample I/O stats": 20,
+        "Algorithmic topic keywords (log1p)": 5,
+        "I/O structure flags": 3,
+        "Modulo-free constraint bounds": 6,
+        "Domain interaction terms": 6
+      },
+      "sparse_tfidf_pruned_dim_approx": 18744,
+      "dense_embeddings": {
+        "bge": {
+          "file": "train_bge_head_tail.npy",
+          "model_name": "BAAI/bge-base-en-v1.5",
+          "dim": 768,
+          "n_rows": 23189,
+          "normalized_l2": true,
+          "file_size_mb": 67.94
+        },
+        "qwen3": {
+          "file": "train_qwen3_emb_06b.npy",
+          "model_name": "Qwen/Qwen3-Embedding-0.6B",
+          "dim": 1024,
+          "n_rows": 23189,
+          "normalized_l2": true,
+          "file_size_mb": 90.58
+        },
+        "gte15b": {
+          "file": "train_gte_qwen2_15b.npy",
+          "model_name": "Alibaba-NLP/gte-Qwen2-1.5B-instruct",
+          "dim": 1536,
+          "n_rows": 23189,
+          "normalized_l2": true,
+          "file_size_mb": 135.87
+        }
+      },
+      "dense_total_dim": 3328,
+      "top_10_numeric_signals": [
+        {
+          "feature": "desc_word_count",
+          "spearman_rho": 0.2562,
+          "abs_rho": 0.2562,
+          "class_means": {
+            "Easy": 183.774,
+            "Medium": 202.03,
+            "Hard": 254.714
+          }
+        },
+        {
+          "feature": "algo_graph_tree",
+          "spearman_rho": 0.2187,
+          "abs_rho": 0.2187,
+          "class_means": {
+            "Easy": 0.062,
+            "Medium": 0.229,
+            "Hard": 0.44
+          }
+        },
+        {
+          "feature": "algo_dp_prob",
+          "spearman_rho": 0.2069,
+          "abs_rho": 0.2069,
+          "class_means": {
+            "Easy": 0.041,
+            "Medium": 0.124,
+            "Hard": 0.214
+          }
+        },
+        {
+          "feature": "mod_word_count",
+          "spearman_rho": 0.194,
+          "abs_rho": 0.194,
+          "class_means": {
+            "Easy": 0.053,
+            "Medium": 0.139,
+            "Hard": 0.285
+          }
+        },
+        {
+          "feature": "avg_input_lines",
+          "spearman_rho": 0.1904,
+          "abs_rho": 0.1904,
+          "class_means": {
+            "Easy": 3.573,
+            "Medium": 4.204,
+            "Hard": 5.706
+          }
+        },
+        {
+          "feature": "has_any_mod",
+          "spearman_rho": 0.1814,
+          "abs_rho": 0.1814,
+          "class_means": {
+            "Easy": 0.017,
+            "Medium": 0.057,
+            "Hard": 0.131
+          }
+        },
+        {
+          "feature": "count_le",
+          "spearman_rho": 0.1606,
+          "abs_rho": 0.1606,
+          "class_means": {
+            "Easy": 2.749,
+            "Medium": 3.125,
+            "Hard": 4.386
+          }
+        },
+        {
+          "feature": "has_mod_998244353",
+          "spearman_rho": 0.1574,
+          "abs_rho": 0.1574,
+          "class_means": {
+            "Easy": 0.001,
+            "Medium": 0.009,
+            "Hard": 0.059
+          }
+        },
+        {
+          "feature": "algo_queries_ds",
+          "spearman_rho": 0.1271,
+          "abs_rho": 0.1271,
+          "class_means": {
+            "Easy": 0.087,
+            "Medium": 0.16,
+            "Hard": 0.245
+          }
+        },
+        {
+          "feature": "io_multi_testcase",
+          "spearman_rho": -0.1246,
+          "abs_rho": 0.1246,
+          "class_means": {
+            "Easy": 0.243,
+            "Medium": 0.17,
+            "Hard": 0.124
+          }
+        }
+      ]
+    }
+  },
+  "step04_dataset_splitting": {
+    "passed": true,
+    "n_splits": 5,
+    "n_train_rows": 23189,
+    "n_locked_test_rows": 2494,
+    "max_fold_index_overlap": 0,
+    "max_fold_description_overlap": 0,
+    "train_vs_test_description_overlap": 0,
+    "folds_file": "v2_cv_folds.npy",
+    "folds_sha256": "77867d2b8724bc1409f75a259b15b6e735704d44059a30fd2d1be2c61cc1f5d6",
+    "per_fold_stratification": [
+      {
+        "fold": 0,
+        "easy": 1449,
+        "medium": 1600,
+        "hard": 1589,
+        "val_total": 4638,
+        "train_total": 18551
+      },
+      {
+        "fold": 1,
+        "easy": 1449,
+        "medium": 1600,
+        "hard": 1589,
+        "val_total": 4638,
+        "train_total": 18551
+      },
+      {
+        "fold": 2,
+        "easy": 1449,
+        "medium": 1600,
+        "hard": 1589,
+        "val_total": 4638,
+        "train_total": 18551
+      },
+      {
+        "fold": 3,
+        "easy": 1448,
+        "medium": 1600,
+        "hard": 1590,
+        "val_total": 4638,
+        "train_total": 18551
+      },
+      {
+        "fold": 4,
+        "easy": 1448,
+        "medium": 1600,
+        "hard": 1589,
+        "val_total": 4637,
+        "train_total": 18552
+      }
+    ]
+  },
+  "step05_model_selection": {
+    "total_logged_experiments": 55,
+    "curated_cv_comparison": [
+      {
+        "exp_id": "v2_base_ensemble_ordinal",
+        "model_label": "Logistic Regression Ensemble (LR + LightGBM)",
+        "family": "Logistic Regression",
+        "branch": "ensemble",
+        "train_macro_f1": 0.8768,
+        "val_macro_f1": 0.6739,
+        "val_macro_f1_std": 0.0047,
+        "medium_f1": 0.5538,
+        "train_val_gap": 0.2029,
+        "qwk": 0.6893,
+        "severe_err_pct": 2.79,
+        "decision": "baseline"
+      },
+      {
+        "exp_id": "v2_opt2_gte15b_ens_simplex",
+        "model_label": "Linear SVM Ensemble (Linear SVM + MLP)",
+        "family": "Linear SVM",
+        "branch": "ensemble",
+        "train_macro_f1": 0.7945,
+        "val_macro_f1": 0.694,
+        "val_macro_f1_std": 0.0072,
+        "medium_f1": 0.5809,
+        "train_val_gap": 0.1005,
+        "qwk": 0.7201,
+        "severe_err_pct": 1.8,
+        "decision": "keep"
+      }
+    ]
+  },
+  "step06_model_training": {
+    "live_fast_demo_cv": {
+      "mode": "FAST_DEMO_5FOLD_CV",
+      "model_name": "lr_ordinal",
+      "use_tfidf": false,
+      "embeddings_used": [
+        "bge",
+        "gte15b",
+        "qwen3"
+      ],
+      "device": "cpu",
+      "runtime_sec": 12.41,
+      "fold_cutoffs": [
+        [
+          0.6,
+          0.4
+        ],
+        [
+          0.6,
+          0.44
+        ],
+        [
+          0.54,
+          0.52
+        ],
+        [
+          0.58,
+          0.44
+        ],
+        [
+          0.56,
+          0.44
+        ]
+      ],
+      "train_macro_f1": 0.684,
+      "val_macro_f1": 0.6627,
+      "val_macro_f1_std": 0.0079,
+      "medium_f1": 0.542,
+      "train_val_gap": 0.0212,
+      "qwk": 0.6768,
+      "severe_err_pct": 2.94,
+      "val_accuracy": 0.6615,
+      "per_class_oof": {
+        "Easy": {
+          "precision": 0.7525,
+          "recall": 0.7497,
+          "f1": 0.7511,
+          "support": 7243
+        },
+        "Medium": {
+          "precision": 0.554,
+          "recall": 0.5333,
+          "f1": 0.5434,
+          "support": 8000
+        },
+        "Hard": {
+          "precision": 0.6822,
+          "recall": 0.7102,
+          "f1": 0.6959,
+          "support": 7946
+        }
+      },
+      "confusion_matrix_oof": [
+        [
+          5430,
+          1487,
+          326
+        ],
+        [
+          1431,
+          4266,
+          2303
+        ],
+        [
+          355,
+          1948,
+          5643
+        ]
+      ],
+      "per_fold": [
+        {
+          "fold": 0,
+          "train_macro_f1": 0.6855515377883457,
+          "val_macro_f1": 0.6511981446101566,
+          "train_val_gap": 0.034353393178189084,
+          "medium_f1": 0.49965349965349964,
+          "qwk": 0.6751046865568302,
+          "severe_err_rate": 0.03363518758085381,
+          "val_accuracy": 0.6550237171194481
+        },
+        {
+          "fold": 1,
+          "train_macro_f1": 0.6831589394184455,
+          "val_macro_f1": 0.6731572794503093,
+          "train_val_gap": 0.010001659968136178,
+          "medium_f1": 0.5450331125827814,
+          "qwk": 0.691013120898166,
+          "severe_err_rate": 0.02996981457524795,
+          "val_accuracy": 0.673781802501078
+        },
+        {
+          "fold": 2,
+          "train_macro_f1": 0.6805281490449918,
+          "val_macro_f1": 0.6625564921880477,
+          "train_val_gap": 0.01797165685694413,
+          "medium_f1": 0.5714285714285714,
+          "qwk": 0.6746498061961241,
+          "severe_err_rate": 0.019836136265631736,
+          "val_accuracy": 0.6554549374730487
+        },
+        {
+          "fold": 3,
+          "train_macro_f1": 0.68489428199922,
+          "val_macro_f1": 0.6656065012083179,
+          "train_val_gap": 0.019287780790902098,
+          "medium_f1": 0.5474429076873593,
+          "qwk": 0.6746867000816827,
+          "severe_err_rate": 0.032125916343251404,
+          "val_accuracy": 0.6645105648986632
+        },
+        {
+          "fold": 4,
+          "train_macro_f1": 0.6857259573701283,
+          "val_macro_f1": 0.6611181984260985,
+          "train_val_gap": 0.02460775894402978,
+          "medium_f1": 0.5466582597730139,
+          "qwk": 0.668340088835204,
+          "severe_err_rate": 0.03127021781324132,
+          "val_accuracy": 0.6586154841492344
+        }
+      ]
+    },
+    "logistic_regression_ensemble_cv": {
+      "exp_id": "v2_base_ensemble_ordinal",
+      "model_label": "Logistic Regression Ensemble (LR + LightGBM)",
+      "family": "Logistic Regression",
+      "locked_cutoffs": [
+        0.58,
+        0.42
+      ],
+      "tracker_cv_metrics": {
+        "train_macro_f1": 0.8768,
+        "val_macro_f1": 0.6739,
+        "val_macro_f1_std": 0.0047,
+        "medium_f1": 0.5538,
+        "train_val_gap": 0.2029,
+        "qwk": 0.6893,
+        "severe_err_pct": 2.79
+      },
+      "pooled_oof_at_locked_cutoffs": {
+        "macro_f1": 0.6744,
+        "accuracy": 0.6734,
+        "qwk": 0.6893,
+        "severe_err_pct": 2.89,
+        "per_class": {
+          "Easy": {
+            "precision": 0.7701,
+            "recall": 0.7478,
+            "f1": 0.7588,
+            "support": 7243
+          },
+          "Medium": {
+            "precision": 0.5739,
+            "recall": 0.5323,
+            "f1": 0.5523,
+            "support": 8000
+          },
+          "Hard": {
+            "precision": 0.68,
+            "recall": 0.7477,
+            "f1": 0.7122,
+            "support": 7946
+          }
+        },
+        "confusion_matrix": [
+          [
+            5416,
+            1449,
+            378
+          ],
+          [
+            1324,
+            4258,
+            2418
+          ],
+          [
+            293,
+            1712,
+            5941
+          ]
+        ]
+      },
+      "per_fold_locked_cutoffs": [
+        {
+          "fold": 0,
+          "val_macro_f1": 0.668,
+          "medium_f1": 0.5397,
+          "qwk": 0.6916,
+          "severe_err_pct": 2.48
+        },
+        {
+          "fold": 1,
+          "val_macro_f1": 0.672,
+          "medium_f1": 0.5426,
+          "qwk": 0.6906,
+          "severe_err_pct": 2.91
+        },
+        {
+          "fold": 2,
+          "val_macro_f1": 0.6836,
+          "medium_f1": 0.5718,
+          "qwk": 0.694,
+          "severe_err_pct": 2.78
+        },
+        {
+          "fold": 3,
+          "val_macro_f1": 0.6738,
+          "medium_f1": 0.5532,
+          "qwk": 0.6862,
+          "severe_err_pct": 3.06
+        },
+        {
+          "fold": 4,
+          "val_macro_f1": 0.6746,
+          "medium_f1": 0.5538,
+          "qwk": 0.6842,
+          "severe_err_pct": 3.23
+        }
+      ],
+      "historical_held_out_test": {
+        "note": "Historical read-only one-time held-out test benchmark (never used for tuning).",
+        "model_label": "Logistic Regression Ensemble (LR + LightGBM)",
+        "exp_id": "v2_base_ensemble_ordinal",
+        "locked_cutoffs": [
+          0.58,
+          0.42
+        ],
+        "metrics_cv_val_v1": {
+          "macro_f1": 0.67566
+        },
+        "metrics_held_out_test": {
+          "macro_f1": 0.6615503437411537,
+          "medium_f1": 0.5729907053034445,
+          "qwk": 0.657739763644162,
+          "severe_err_rate": 0.023255813953488372,
+          "accuracy": 0.6635926222935045
+        },
+        "per_class_test": {
+          "Easy": {
+            "precision": 0.6265060240963856,
+            "recall": 0.728,
+            "f1": 0.6734505087881592,
+            "support": 500
+          },
+          "Medium": {
+            "precision": 0.632086851628468,
+            "recall": 0.524,
+            "f1": 0.5729907053034445,
+            "support": 1000
+          },
+          "Hard": {
+            "precision": 0.7075645756457565,
+            "recall": 0.7716297786720322,
+            "f1": 0.7382098171318575,
+            "support": 994
+          }
+        },
+        "confusion_matrix_test": [
+          [
+            364,
+            113,
+            23
+          ],
+          [
+            182,
+            524,
+            294
+          ],
+          [
+            35,
+            192,
+            767
+          ]
+        ]
+      }
+    },
+    "linear_svm_ensemble_cv": {
+      "exp_id": "v2_opt2_gte15b_ens_simplex",
+      "model_label": "Linear SVM Ensemble (Linear SVM + MLP)",
+      "family": "Linear SVM",
+      "locked_cutoffs": [
+        0.48,
+        0.5
+      ],
+      "tracker_cv_metrics": {
+        "train_macro_f1": 0.7945,
+        "val_macro_f1": 0.694,
+        "val_macro_f1_std": 0.0072,
+        "medium_f1": 0.5809,
+        "train_val_gap": 0.1005,
+        "qwk": 0.7201,
+        "severe_err_pct": 1.8
+      },
+      "pooled_oof_at_locked_cutoffs": {
+        "macro_f1": 0.6957,
+        "accuracy": 0.6909,
+        "qwk": 0.7202,
+        "severe_err_pct": 1.7,
+        "per_class": {
+          "Easy": {
+            "precision": 0.8145,
+            "recall": 0.745,
+            "f1": 0.7782,
+            "support": 7243
+          },
+          "Medium": {
+            "precision": 0.5727,
+            "recall": 0.604,
+            "f1": 0.5879,
+            "support": 8000
+          },
+          "Hard": {
+            "precision": 0.7128,
+            "recall": 0.729,
+            "f1": 0.7208,
+            "support": 7946
+          }
+        },
+        "confusion_matrix": [
+          [
+            5396,
+            1626,
+            221
+          ],
+          [
+            1055,
+            4832,
+            2113
+          ],
+          [
+            174,
+            1979,
+            5793
+          ]
+        ]
+      },
+      "per_fold_locked_cutoffs": [
+        {
+          "fold": 0,
+          "val_macro_f1": 0.6874,
+          "medium_f1": 0.5747,
+          "qwk": 0.716,
+          "severe_err_pct": 1.55
+        },
+        {
+          "fold": 1,
+          "val_macro_f1": 0.7032,
+          "medium_f1": 0.5906,
+          "qwk": 0.7325,
+          "severe_err_pct": 1.57
+        },
+        {
+          "fold": 2,
+          "val_macro_f1": 0.6979,
+          "medium_f1": 0.5961,
+          "qwk": 0.721,
+          "severe_err_pct": 1.57
+        },
+        {
+          "fold": 3,
+          "val_macro_f1": 0.6918,
+          "medium_f1": 0.5861,
+          "qwk": 0.7131,
+          "severe_err_pct": 1.85
+        },
+        {
+          "fold": 4,
+          "val_macro_f1": 0.698,
+          "medium_f1": 0.5921,
+          "qwk": 0.7182,
+          "severe_err_pct": 1.96
+        }
+      ],
+      "historical_held_out_test": {
+        "note": "Historical read-only one-time held-out test benchmark (never used for tuning).",
+        "model_label": "Linear SVM Ensemble (Linear SVM + MLP)",
+        "exp_id": "v2_opt2_final_test_simplex",
+        "locked_cutoffs": [
+          0.48,
+          0.5
+        ],
+        "metrics_cv_val_stage3": {
+          "accuracy": 0.6902,
+          "macro_f1": 0.693998,
+          "medium_f1": 0.580894,
+          "qwk": 0.720118,
+          "severe_err_rate": 0.017983
+        },
+        "metrics_held_out_test": {
+          "macro_f1": 0.668687923156261,
+          "medium_f1": 0.5897824987354577,
+          "qwk": 0.6705289503139307,
+          "severe_err_rate": 0.012429831595829992,
+          "accuracy": 0.6623897353648757,
+          "log_loss_p1": 0.2825175939440662,
+          "log_loss_p2": 0.42363169741262663,
+          "log_loss_mean": 0.35307464567834645,
+          "brier_mean": 0.11423354731372487,
+          "ece_mean": 0.04588609441707692
+        },
+        "per_class_test": {
+          "Easy": {
+            "support": 500,
+            "precision": 0.6759259259259259,
+            "recall": 0.73,
+            "f1": 0.7019230769230769
+          },
+          "Medium": {
+            "support": 1000,
+            "precision": 0.5967246673490276,
+            "recall": 0.583,
+            "f1": 0.5897824987354577
+          },
+          "Hard": {
+            "support": 994,
+            "precision": 0.7205731832139202,
+            "recall": 0.7082494969818913,
+            "f1": 0.7143581938102486
+          }
+        },
+        "confusion_matrix_test": [
+          [
+            365,
+            123,
+            12
+          ],
+          [
+            156,
+            583,
+            261
+          ],
+          [
+            19,
+            271,
+            704
+          ]
+        ]
+      }
+    }
+  },
+  "generated_assets": [
+    "fig_00_6step_pipeline_overview.png",
+    "fig_01_data_collection.png",
+    "fig_02_preprocessing.png",
+    "fig_03_feature_engineering.png",
+    "fig_04_dataset_splitting.png",
+    "fig_05_model_selection.png",
+    "fig_06_model_training.png"
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "model_name": "Qwen/Qwen3-Embedding-0.6B",
+  "device_used": "Tesla T4",
+  "shape": [
+    23189,
+    1024
+  ],
+  "dtype": "float32",
+  "file_size_mb": 90.58,
+  "normalized_l2": true,
+  "pooling": "last_token_pool_left_padding_with_eos",
+  "task_instruction": "Instruct: Classify the algorithmic difficulty of this competitive programming problem as Easy, Medium, or Hard based on its required algorithms, math, and constraints.\nQuery: ",
+  "max_tokens": 1024,
+  "head_tokens": 768,
+  "tail_tokens": 256,
+  "truncated_docs": 7,
+  "truncated_pct": 0.03,
+  "problem_id_sha256": "d56cea469a650154cbbd2d929c4170385f9f1d200467bd3baa09f8838e28f1e7",
+  "tokenization_sec": 25.88,
+  "encoding_sec": 692.73,
+  "encoding_ms_per_sample": 29.873
+}

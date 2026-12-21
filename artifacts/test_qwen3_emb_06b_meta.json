@@ -1,0 +1,17 @@
+{
+  "model_name": "Qwen/Qwen3-Embedding-0.6B",
+  "split": "taco_test",
+  "device_used": "Tesla T4",
+  "shape": [
+    2494,
+    1024
+  ],
+  "dtype": "float32",
+  "file_size_mb": 9.74,
+  "normalized_l2": true,
+  "problem_id_sha256": "05ad50993d5266a66f3ed7fd6f89890968d22defd4482cccc01631320f9b79b4",
+  "truncated_docs": 0,
+  "truncated_pct": 0.0,
+  "tokenization_sec": 1.9,
+  "encoding_sec": 85.63
+}

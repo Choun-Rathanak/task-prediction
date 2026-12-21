@@ -1,0 +1,87 @@
+{
+  "model_id": "modernbert_existing_fold0",
+  "checkpoint_path": "/Users/biney/Documents/school/year4/machine learning/final-project2/task-prediction/artifacts/v2_modernbert/fold_0/best_model.pt",
+  "fold": 0,
+  "n_val": 4638,
+  "device": "cpu",
+  "inference_sec": 156.2,
+  "ms_per_sample": 33.68,
+  "raw_monotonicity_viol_pct": 0.1294,
+  "metrics_ordinal_050_050": {
+    "accuracy": 0.6804657179818887,
+    "macro_f1": 0.6846356908717349,
+    "easy_f1": 0.7665726375176305,
+    "medium_f1": 0.572913482115561,
+    "hard_f1": 0.7144209529820132,
+    "easy_recall": 0.7501725327812284,
+    "medium_recall": 0.585625,
+    "hard_recall": 0.7123977344241661,
+    "easy_precision": 0.7837058399423216,
+    "medium_precision": 0.5607420706163974,
+    "hard_precision": 0.7164556962025317,
+    "qwk": 0.7101787053708744,
+    "severe_err_rate": 0.018326865028029323,
+    "adj_err_rate": 0.3012074169900819,
+    "confusion_matrix": [
+      [
+        1087,
+        330,
+        32
+      ],
+      [
+        247,
+        937,
+        416
+      ],
+      [
+        53,
+        404,
+        1132
+      ]
+    ]
+  },
+  "metrics_3class_argmax": {
+    "accuracy": 0.6824062095730918,
+    "macro_f1": 0.6850362949864431,
+    "easy_f1": 0.7714681440443213,
+    "medium_f1": 0.5685534591194968,
+    "hard_f1": 0.7150872817955112,
+    "easy_recall": 0.7688060731538993,
+    "medium_recall": 0.565,
+    "hard_recall": 0.7218376337319069,
+    "easy_precision": 0.7741487143849896,
+    "medium_precision": 0.5721518987341773,
+    "hard_precision": 0.7084620135886349,
+    "qwk": 0.7081411486183109,
+    "severe_err_rate": 0.021776627856834842,
+    "adj_err_rate": 0.2958171625700733,
+    "confusion_matrix": [
+      [
+        1114,
+        295,
+        40
+      ],
+      [
+        264,
+        904,
+        432
+      ],
+      [
+        61,
+        381,
+        1147
+      ]
+    ]
+  },
+  "calibration_raw": {
+    "nll": 0.6998643815117067,
+    "brier": 0.4247080283097601,
+    "ece": 0.08364746263005098
+  },
+  "expected_score_mean_by_class": {
+    "Easy": 0.3359,
+    "Medium": 1.0843,
+    "Hard": 1.5826
+  },
+  "total_sec": 177.19
+}
