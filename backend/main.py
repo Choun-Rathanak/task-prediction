@@ -1,52 +1,32 @@
 from __future__ import annotations
 
 from datetime import datetime, timezone
-import html
 import json
 from pathlib import Path
-import re
 from typing import Literal
 import uuid
 
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
-import joblib
-import numpy as np
 from pydantic import BaseModel, Field
 
 try:
     from backend.dataset_service import DEFAULT_SAMPLE_LIMIT, DatasetCatalog
+    from backend.model_service import MODEL_LABELS, FinalModelService
 except ImportError:
     from dataset_service import DEFAULT_SAMPLE_LIMIT, DatasetCatalog
+    from model_service import MODEL_LABELS, FinalModelService
 
-PROJECT_ROOT = Path(__file__).resolve().parent.parent
 TRACKED_TASKS_PATH = Path(__file__).resolve().parent / "tracked_tasks.json"
-VECTORIZER_PATH = PROJECT_ROOT / "data" / "features" / "tfidf" / "tfidf_vectorizer.joblib"
-MODEL_PATHS = {
-    "logistic_regression": (
-        PROJECT_ROOT
-        / "results"
-        / "e3_logistic_regression_3class_balanced"
-        / "selected_logistic_regression_3class_balanced.joblib"
-    ),
-    "linear_svm": (
-        PROJECT_ROOT
-        / "results"
-        / "e4_svm_3class_balanced"
-        / "selected_linear_svm_3class_balanced.joblib"
-    ),
-}
-MODEL_LABELS = {
-    "logistic_regression": "Logistic Regression",
-    "linear_svm": "Linear SVM",
-}
-SCORE_TO_CLASS = {0: "easy", 1: "medium", 2: "hard"}
-WHITESPACE_RE = re.compile(r"\s+")
 
 app = FastAPI(
     title="Task Difficulty Prediction API",
-    version="1.0.0",
-    description="FastAPI backend serving TF-IDF + Logistic Regression / Linear SVM difficulty predictors.",
+    version="2.0.0",
+    description=(
+        "FastAPI backend serving our two final 2-threshold ordinal difficulty ensembles "
+        "from models/: Logistic Regression Ensemble (LR + LightGBM) and "
+        "Linear SVM Ensemble (Linear SVM + MLP)."
+    ),
 )
 
 app.add_middleware(
@@ -75,18 +55,8 @@ class PredictionResponse(BaseModel):
     score: int
     confidence: float
     model: str
-
-
-def clean_text(text: str) -> str:
-    cleaned = html.unescape(text or "")
-    return WHITESPACE_RE.sub(" ", cleaned).strip()
-
-
-def softmax_confidence(scores: np.ndarray) -> float:
-    shifted = scores - np.max(scores)
-    exp_scores = np.exp(shifted)
-    probs = exp_scores / np.sum(exp_scores)
-    return float(np.max(probs))
+    probabilities: dict[str, float] | None = None
+    embedding_source: str | None = None
 
 
 def load_tracked_tasks() -> list[dict]:
@@ -103,16 +73,8 @@ def save_tracked_tasks(tasks: list[dict]) -> None:
     TRACKED_TASKS_PATH.write_text(json.dumps(tasks, indent=2), encoding="utf-8")
 
 
-# Load vectorizer and models at startup
-if not VECTORIZER_PATH.exists():
-    raise RuntimeError(f"TF-IDF vectorizer not found at {VECTORIZER_PATH}")
-
-vectorizer = joblib.load(VECTORIZER_PATH)
-models: dict[str, object] = {}
-for key, path in MODEL_PATHS.items():
-    if path.exists():
-        models[key] = joblib.load(path)
-
+# Initialize final model service (models/logistic_regression_ensemble + models/linear_svm_ensemble)
+model_service = FinalModelService()
 prediction_history: list[dict] = load_tracked_tasks()
 dataset_catalog = DatasetCatalog()
 
@@ -121,34 +83,41 @@ dataset_catalog = DatasetCatalog()
 def health() -> dict:
     return {
         "status": "ok",
-        "models": list(models.keys()),
+        "models": model_service.available_models(),
+        "model_details": model_service.model_details(),
+        "cached_dataset_embeddings": model_service.embedding_index.size,
     }
 
 
 @app.post("/predict", response_model=PredictionResponse)
 def predict(payload: PredictionRequest) -> PredictionResponse:
     model_key = payload.model
-    clf = models.get(model_key)
-    if clf is None:
+    available = model_service.available_models()
+    if model_key not in available:
         raise HTTPException(
             status_code=503,
-            detail=f"Model '{model_key}' is unavailable. Available models: {list(models.keys())}",
+            detail=f"Model '{model_key}' is unavailable. Available models: {available}",
         )
 
-    combined_text = f"{clean_text(payload.title)} {clean_text(payload.description)}".strip()
-    X = vectorizer.transform([combined_text])
-    score = int(clf.predict(X)[0])
-    predicted_class = SCORE_TO_CLASS.get(score, "medium")
+    try:
+        result = model_service.predict(
+            model_key=model_key,
+            title=payload.title.strip(),
+            description=payload.description.strip(),
+            sample_io=payload.sample_io.strip() if payload.sample_io else None,
+        )
+    except Exception as exc:
+        raise HTTPException(
+            status_code=503,
+            detail=(
+                f"Inference failed for '{MODEL_LABELS.get(model_key, model_key)}': "
+                f"{type(exc).__name__}: {exc}"
+            ),
+        ) from exc
 
-    if hasattr(clf, "predict_proba"):
-        confidence = float(np.max(clf.predict_proba(X)[0]))
-    elif hasattr(clf, "decision_function"):
-        decision = np.asarray(clf.decision_function(X)[0], dtype=float)
-        confidence = softmax_confidence(decision)
-    else:
-        confidence = 0.0
-
-    confidence = round(confidence, 4)
+    predicted_class = result["predicted_class"]
+    score = int(result["score"])
+    confidence = round(float(result["confidence"]), 4)
 
     prediction_history.insert(
         0,
@@ -173,6 +142,8 @@ def predict(payload: PredictionRequest) -> PredictionResponse:
         score=score,
         confidence=confidence,
         model=model_key,
+        probabilities=result.get("probabilities"),
+        embedding_source=result.get("embedding_source"),
     )
 
 

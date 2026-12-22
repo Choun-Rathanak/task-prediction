@@ -1,0 +1,29 @@
+{
+  "status": "PASSED_ZERO_LEAKAGE",
+  "npy_shape": [
+    23189,
+    34
+  ],
+  "n_features_with_interactions": 40,
+  "max_abs_diff_npy_vs_csv": 0.0,
+  "has_nan_or_inf": false,
+  "suspicious_pre_standardized_cols": [],
+  "raw_discrete_columns_intact": {
+    "title_word_count": true,
+    "desc_word_count": true,
+    "num_samples": true,
+    "has_mod_1e9_7": true,
+    "has_mod_998244353": true
+  },
+  "desc_word_count_fold_means": [
+    214.103,
+    216.393,
+    213.777,
+    214.237,
+    213.392
+  ],
+  "problem_id_sha256": "d56cea469a650154cbbd2d929c4170385f9f1d200467bd3baa09f8838e28f1e7",
+  "folds_n_splits": 5,
+  "random_seed": 42,
+  "scaling_policy": "Raw unscaled features cached; SimpleImputer(median) + log1p + StandardScaler fit strictly inside each CV fold via build_v2_numeric_linear_pipeline()."
+}

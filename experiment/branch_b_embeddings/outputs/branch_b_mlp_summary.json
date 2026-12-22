@@ -1,0 +1,524 @@
+{
+  "branch_b_multibranch_mlp_ordinal": {
+    "model_id": "branch_b_multibranch_mlp_ordinal",
+    "objective": "ordinal_2logit",
+    "architecture": "MultiBranchFusionMLP(gte:1536->128, qwen3:1024->96, bge:768->64, dom:40->32 -> fused:320->96->out)",
+    "seeds_per_fold": [
+      42,
+      142,
+      242
+    ],
+    "mean_es_epoch": 26.8,
+    "raw_mono_viol_pct": 1.6516,
+    "train_macro_f1": 0.75171,
+    "elapsed_sec": 228.45,
+    "nested_cv": {
+      "argmax": {
+        "accuracy": 0.6865755315020052,
+        "macro_f1": 0.6816803006617146,
+        "easy_f1": 0.7772353373904902,
+        "medium_f1": 0.5414035336691975,
+        "hard_f1": 0.7264020309254559,
+        "easy_recall": 0.8022918680104929,
+        "medium_recall": 0.476875,
+        "hard_recall": 0.7922225018877422,
+        "easy_precision": 0.7536964980544747,
+        "medium_precision": 0.626128344001313,
+        "hard_precision": 0.6706797357766887,
+        "qwk": 0.6991304248367363,
+        "severe_err_rate": 0.034714735434904484,
+        "adj_err_rate": 0.27870973306309027,
+        "confusion_matrix": [
+          [
+            5811,
+            1023,
+            409
+          ],
+          [
+            1503,
+            3815,
+            2682
+          ],
+          [
+            396,
+            1255,
+            6295
+          ]
+        ]
+      },
+      "expected_cutoffs": {
+        "accuracy": 0.6786407348311699,
+        "macro_f1": 0.6813350483734157,
+        "easy_f1": 0.7706526375657614,
+        "medium_f1": 0.5532750538451793,
+        "hard_f1": 0.7200774537093065,
+        "easy_recall": 0.7483087118597266,
+        "medium_recall": 0.545875,
+        "hard_recall": 0.7488044299018374,
+        "easy_precision": 0.7943719771361571,
+        "medium_precision": 0.5608784998715644,
+        "hard_precision": 0.6934731934731935,
+        "qwk": 0.7161926577409108,
+        "severe_err_rate": 0.01724955798007676,
+        "adj_err_rate": 0.3041097071887533,
+        "confusion_matrix": [
+          [
+            5420,
+            1608,
+            215
+          ],
+          [
+            1218,
+            4367,
+            2415
+          ],
+          [
+            185,
+            1811,
+            5950
+          ]
+        ],
+        "fold_f1_std": 0.008399466519484934,
+        "per_fold_cutoffs": [
+          [
+            0.61,
+            1.415
+          ],
+          [
+            0.62,
+            1.37
+          ],
+          [
+            0.65,
+            1.415
+          ],
+          [
+            0.595,
+            1.37
+          ],
+          [
+            0.635,
+            1.37
+          ]
+        ],
+        "median_cutoffs": [
+          0.62,
+          1.37
+        ]
+      },
+      "ordinal_cutoffs": {
+        "accuracy": 0.6854111863383501,
+        "macro_f1": 0.6869599584127587,
+        "easy_f1": 0.7786291157589563,
+        "medium_f1": 0.564076170869789,
+        "hard_f1": 0.7181745886095308,
+        "easy_recall": 0.7786828662156565,
+        "medium_recall": 0.548,
+        "hard_recall": 0.7387364711804681,
+        "easy_precision": 0.7785753727222529,
+        "medium_precision": 0.5811240721102863,
+        "hard_precision": 0.6987263421021307,
+        "qwk": 0.7122596678391853,
+        "severe_err_rate": 0.022381301479149598,
+        "adj_err_rate": 0.29220751218250035,
+        "confusion_matrix": [
+          [
+            5640,
+            1359,
+            244
+          ],
+          [
+            1329,
+            4384,
+            2287
+          ],
+          [
+            275,
+            1801,
+            5870
+          ]
+        ],
+        "fold_f1_std": 0.007067572305780123,
+        "per_fold_cutoffs": [
+          [
+            0.55,
+            0.49
+          ],
+          [
+            0.53,
+            0.51
+          ],
+          [
+            0.53,
+            0.49
+          ],
+          [
+            0.53,
+            0.49
+          ],
+          [
+            0.55,
+            0.49
+          ]
+        ],
+        "median_cutoffs": [
+          0.53,
+          0.49
+        ]
+      },
+      "calibration": {
+        "nll": 0.6781594430047763,
+        "brier": 0.4066241015732866,
+        "ece": 0.013008210215202333
+      }
+    }
+  },
+  "branch_b_multibranch_mlp_softmax": {
+    "model_id": "branch_b_multibranch_mlp_softmax",
+    "objective": "softmax_3logit",
+    "architecture": "MultiBranchFusionMLP(gte:1536->128, qwen3:1024->96, bge:768->64, dom:40->32 -> fused:320->96->out)",
+    "seeds_per_fold": [
+      42,
+      142,
+      242
+    ],
+    "mean_es_epoch": 22.13,
+    "raw_mono_viol_pct": 0.0,
+    "train_macro_f1": 0.74422,
+    "elapsed_sec": 198.95,
+    "nested_cv": {
+      "argmax": {
+        "accuracy": 0.684936823493898,
+        "macro_f1": 0.6808294720850582,
+        "easy_f1": 0.779047237255295,
+        "medium_f1": 0.5427707879384269,
+        "hard_f1": 0.7206703910614525,
+        "easy_recall": 0.8049150904321414,
+        "medium_recall": 0.482625,
+        "hard_recall": 0.7792600050339794,
+        "easy_precision": 0.7547902641118591,
+        "medium_precision": 0.6200417536534447,
+        "hard_precision": 0.6702749512881576,
+        "qwk": 0.6971540420398887,
+        "severe_err_rate": 0.03454223985510371,
+        "adj_err_rate": 0.2805209366509983,
+        "confusion_matrix": [
+          [
+            5830,
+            996,
+            417
+          ],
+          [
+            1510,
+            3861,
+            2629
+          ],
+          [
+            384,
+            1370,
+            6192
+          ]
+        ]
+      },
+      "expected_cutoffs": {
+        "accuracy": 0.6763551683988098,
+        "macro_f1": 0.6807341267516728,
+        "easy_f1": 0.768835982607456,
+        "medium_f1": 0.5614703712810425,
+        "hard_f1": 0.7118960263665195,
+        "easy_recall": 0.7445809747342261,
+        "medium_recall": 0.570875,
+        "hard_recall": 0.7203624465139693,
+        "easy_precision": 0.7947244326554671,
+        "medium_precision": 0.5523705853894533,
+        "hard_precision": 0.7036263060848187,
+        "qwk": 0.7130031789105284,
+        "severe_err_rate": 0.015998965026521195,
+        "adj_err_rate": 0.307645866574669,
+        "confusion_matrix": [
+          [
+            5393,
+            1666,
+            184
+          ],
+          [
+            1206,
+            4567,
+            2227
+          ],
+          [
+            187,
+            2035,
+            5724
+          ]
+        ],
+        "fold_f1_std": 0.007664665577857807,
+        "per_fold_cutoffs": [
+          [
+            0.605,
+            1.445
+          ],
+          [
+            0.545,
+            1.415
+          ],
+          [
+            0.615,
+            1.445
+          ],
+          [
+            0.615,
+            1.445
+          ],
+          [
+            0.605,
+            1.445
+          ]
+        ],
+        "median_cutoffs": [
+          0.605,
+          1.445
+        ]
+      },
+      "ordinal_cutoffs": {
+        "accuracy": 0.6816162835827332,
+        "macro_f1": 0.6850623110007682,
+        "easy_f1": 0.7767558528428093,
+        "medium_f1": 0.5696147382834381,
+        "hard_f1": 0.7088163418760574,
+        "easy_recall": 0.7695706199088775,
+        "medium_recall": 0.572,
+        "hard_recall": 0.7118046816008055,
+        "easy_precision": 0.7840765227176818,
+        "medium_precision": 0.5672492872195364,
+        "hard_precision": 0.7058529888930488,
+        "qwk": 0.7095800747809232,
+        "severe_err_rate": 0.02018198283668981,
+        "adj_err_rate": 0.298201733580577,
+        "confusion_matrix": [
+          [
+            5574,
+            1450,
+            219
+          ],
+          [
+            1286,
+            4576,
+            2138
+          ],
+          [
+            249,
+            2041,
+            5656
+          ]
+        ],
+        "fold_f1_std": 0.008127659293474341,
+        "per_fold_cutoffs": [
+          [
+            0.51,
+            0.51
+          ],
+          [
+            0.52,
+            0.53
+          ],
+          [
+            0.52,
+            0.51
+          ],
+          [
+            0.52,
+            0.51
+          ],
+          [
+            0.53,
+            0.51
+          ]
+        ],
+        "median_cutoffs": [
+          0.52,
+          0.51
+        ]
+      },
+      "calibration": {
+        "nll": 0.6617901791016407,
+        "brier": 0.4049634712184583,
+        "ece": 0.013865168434893835
+      }
+    }
+  },
+  "branch_b_multibranch_mlp_huber": {
+    "model_id": "branch_b_multibranch_mlp_huber",
+    "objective": "regression_1d",
+    "architecture": "MultiBranchFusionMLP(gte:1536->128, qwen3:1024->96, bge:768->64, dom:40->32 -> fused:320->96->out)",
+    "seeds_per_fold": [
+      42,
+      142,
+      242
+    ],
+    "mean_es_epoch": 32.8,
+    "raw_mono_viol_pct": 0.0,
+    "train_macro_f1": 0.7528,
+    "elapsed_sec": 252.38,
+    "nested_cv": {
+      "argmax": {
+        "accuracy": 0.6782957436715684,
+        "macro_f1": 0.6708730848727824,
+        "easy_f1": 0.7765732416710736,
+        "medium_f1": 0.5053011179228273,
+        "hard_f1": 0.7307448950244464,
+        "easy_recall": 0.8109899213033274,
+        "medium_recall": 0.437875,
+        "hard_recall": 0.7993959224767179,
+        "easy_precision": 0.7449587824984147,
+        "medium_precision": 0.5972719522591645,
+        "hard_precision": 0.6729526432884839,
+        "qwk": 0.714270534079502,
+        "severe_err_rate": 0.02591746086506533,
+        "adj_err_rate": 0.2957867954633662,
+        "confusion_matrix": [
+          [
+            5874,
+            1067,
+            302
+          ],
+          [
+            1712,
+            3503,
+            2785
+          ],
+          [
+            299,
+            1295,
+            6352
+          ]
+        ]
+      },
+      "expected_cutoffs": {
+        "accuracy": 0.6793738410453232,
+        "macro_f1": 0.6840776214676687,
+        "easy_f1": 0.7659358946530642,
+        "medium_f1": 0.5708709441327153,
+        "hard_f1": 0.7154260256172267,
+        "easy_recall": 0.7307745409360762,
+        "medium_recall": 0.585,
+        "hard_recall": 0.7275358671029449,
+        "easy_precision": 0.8046518698692612,
+        "medium_precision": 0.5574082896617437,
+        "hard_precision": 0.7037127206329884,
+        "qwk": 0.7111376490795216,
+        "severe_err_rate": 0.01720643408512657,
+        "adj_err_rate": 0.3034197248695502,
+        "confusion_matrix": [
+          [
+            5293,
+            1732,
+            218
+          ],
+          [
+            1104,
+            4680,
+            2216
+          ],
+          [
+            181,
+            1984,
+            5781
+          ]
+        ],
+        "fold_f1_std": 0.008475971000144283,
+        "per_fold_cutoffs": [
+          [
+            0.455,
+            1.52
+          ],
+          [
+            0.445,
+            1.525
+          ],
+          [
+            0.445,
+            1.52
+          ],
+          [
+            0.455,
+            1.515
+          ],
+          [
+            0.455,
+            1.52
+          ]
+        ],
+        "median_cutoffs": [
+          0.455,
+          1.52
+        ]
+      },
+      "ordinal_cutoffs": {
+        "accuracy": 0.6791582215705723,
+        "macro_f1": 0.683627629846154,
+        "easy_f1": 0.7661016949152543,
+        "medium_f1": 0.5690658499234303,
+        "hard_f1": 0.7157153446997776,
+        "easy_recall": 0.7332596990197432,
+        "medium_recall": 0.580625,
+        "hard_recall": 0.7290460609111503,
+        "easy_precision": 0.8020235578375113,
+        "medium_precision": 0.557957957957958,
+        "hard_precision": 0.7028633826741082,
+        "qwk": 0.7110644377493078,
+        "severe_err_rate": 0.01746517745482772,
+        "adj_err_rate": 0.3033766009746,
+        "confusion_matrix": [
+          [
+            5311,
+            1712,
+            220
+          ],
+          [
+            1126,
+            4645,
+            2229
+          ],
+          [
+            185,
+            1968,
+            5793
+          ]
+        ],
+        "fold_f1_std": 0.008725696284082167,
+        "per_fold_cutoffs": [
+          [
+            0.42,
+            0.55
+          ],
+          [
+            0.41,
+            0.56
+          ],
+          [
+            0.4,
+            0.55
+          ],
+          [
+            0.41,
+            0.55
+          ],
+          [
+            0.42,
+            0.55
+          ]
+        ],
+        "median_cutoffs": [
+          0.41,
+          0.55
+        ]
+      },
+      "calibration": {
+        "nll": 0.7290126771938079,
+        "brier": 0.43429025763988527,
+        "ece": 0.032786536046940526
+      }
+    }
+  }
+}
