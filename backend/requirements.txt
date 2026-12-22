@@ -4,3 +4,8 @@ pydantic
 scikit-learn
 joblib
 numpy
+pandas
+scipy
+lightgbm
+torch
+transformers
