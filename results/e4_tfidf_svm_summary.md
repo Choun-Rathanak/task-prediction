@@ -1,23 +1,28 @@
-# E4 — TF-IDF + SVM
+# E4 — TF-IDF + SVM (Balanced 3-Class: Easy / Medium / Hard)
 
-Saved E2 title + description features; train/validation/test = 19946/2493/2494.
-Selection: validation macro-F1, then QWK, then smaller C. Seed: 42.
-Best LinearSVC: C=0.1, class_weight=None, max_iter=10000.
-Convergence: 6/6 grid configurations converged.
+Saved E2 title + description TF-IDF features filtered & balanced to 3 classes (Easy=0, Medium=1, Hard=2); train/validation/test = 12000/1500/1500 (4,000 / 500 / 500 per class).
+Selection: validation Macro F1, then Weighted F1, then smaller C, then class_weight=None. Seed: 42.
+Selected Balanced 3-Class Linear SVM: LinearSVC(class_weight=None, C=0.05, max_iter=10000).
+Convergence: 20/20 grid configurations converged.
 
-| Model | Train macro-F1 | Train accuracy |
-| --- | ---: | ---: |
-| LinearSVC | 0.6672 | 0.6734 |
-| RBF SVC | 0.9902 | 0.9902 |
+### Selected Balanced 3-Class Linear SVM (class_weight=None, C=0.05) Performance Table
 
-| Model | Val macro-F1 | Val accuracy | Val ±1 | Val QWK | Test macro-F1 | Test accuracy | Test ±1 | Test QWK | Fit seconds | Val / test predict seconds |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| LinearSVC | 0.4627 | 0.4749 | 0.7541 | 0.5910 | 0.4310 | 0.4455 | 0.7578 | 0.6012 | 1.23 | 0.00 / 0.00 |
-| RBF SVC (300-component TruncatedSVD fit on train only) | 0.4599 | 0.4617 | 0.7706 | 0.5869 | 0.4401 | 0.4427 | 0.7731 | 0.5987 | 91.91 | 5.30 / 5.11 |
+| Dataset | Accuracy | Macro Precision | Macro Recall | Macro F1 | Weighted F1 |
+|---|---|---|---|---|---|
+| Training | 0.7400 | 0.7483 | 0.7400 | 0.7342 | 0.7342 |
+| Validation | 0.6507 | 0.6518 | 0.6507 | 0.6427 | 0.6427 |
+| Testing | 0.6180 | 0.6224 | 0.6180 | 0.6083 | 0.6083 |
 
-RBF validation macro-F1 difference from LinearSVC: -0.0028. The validation split selects the model; small differences on one random split may be noise. Compare the fit and prediction times before accepting the extra cost.
+### Selected Balanced 3-Class RBF SVM (class_weight=None, C=1, original sparse TF-IDF) Performance Table
 
-Validation context: majority macro-F1=0.0668, accuracy=0.2006; logistic_regression macro-F1=0.4655, accuracy=0.4709.
-Most frequent LinearSVC test confusions: hard → very_hard: 176; medium → easy: 116; medium_hard → medium: 108.
+| Dataset | Accuracy | Macro Precision | Macro Recall | Macro F1 | Weighted F1 |
+|---|---|---|---|---|---|
+| Training | 0.9620 | 0.9624 | 0.9620 | 0.9619 | 0.9619 |
+| Validation | 0.6660 | 0.6661 | 0.6660 | 0.6598 | 0.6598 |
+| Testing | 0.6373 | 0.6389 | 0.6373 | 0.6307 | 0.6307 |
+
+RBF validation Macro F1 difference vs LinearSVC: +0.0171 (RBF fit 68.60s vs LinearSVC 0.24s).
+
+Validation context: majority macro-F1=0.1667, accuracy=0.3333; logistic_regression macro-F1=0.6366, accuracy=0.6400.
+Most frequent LinearSVC test confusions: Medium → Hard: 184; Medium → Easy: 113; Easy → Hard: 93.
 Feature caution: leading positive terms should be checked for source/format cues; a high coefficient does not show a causal difficulty signal.
-The split is stratified random, not source-held-out; performance on unseen sources is unknown.
