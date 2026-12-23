@@ -17,6 +17,11 @@ except ImportError:
     from dataset_service import DEFAULT_SAMPLE_LIMIT, DatasetCatalog
     from model_service import MODEL_LABELS, FinalModelService
 
+ENSEMBLE_TEST_RESULTS_PATH = Path(__file__).resolve().parent.parent / "results" / "final_ensembles_test_results.json"
+FINAL_TEST_RESULTS_PATH = (
+    Path(__file__).resolve().parent.parent / "results" / "v2_step6b_final_test_results.json"
+)
+
 TRACKED_TASKS_PATH = Path(__file__).resolve().parent / "tracked_tasks.json"
 
 app = FastAPI(
@@ -150,6 +155,57 @@ def predict(payload: PredictionRequest) -> PredictionResponse:
 @app.get("/history")
 def get_history() -> list[dict]:
     return prediction_history
+
+
+def _cm_stats(cm: list[list[int]]) -> dict:
+    n = len(cm)
+    total = sum(sum(r) for r in cm)
+    correct = sum(cm[i][i] for i in range(n))
+    precs, recs, f1s = [], [], []
+    for i in range(n):
+        tp = cm[i][i]
+        col = sum(cm[r][i] for r in range(n))
+        row = sum(cm[i])
+        p = tp / col if col else 0.0
+        r = tp / row if row else 0.0
+        precs.append(p)
+        recs.append(r)
+        f1s.append(2 * p * r / (p + r) if p + r else 0.0)
+    return {
+        "accuracy": correct / total,
+        "precision": sum(precs) / n,
+        "recall": sum(recs) / n,
+        "f1": sum(f1s) / n,
+        "macroF1": sum(f1s) / n,
+    }
+
+
+@app.get("/metrics")
+def get_metrics() -> dict:
+    """Held-out test results of the two served ensembles (scripts/eval_final_ensembles_test.py)."""
+    if not ENSEMBLE_TEST_RESULTS_PATH.exists():
+        raise HTTPException(status_code=404, detail="Ensemble test results file not found.")
+    d = json.loads(ENSEMBLE_TEST_RESULTS_PATH.read_text())
+    models = []
+    for m in d["models"]:
+        models.append(
+            {
+                "model": m["name"],
+                "description": m["description"],
+                "members": m["members"],
+                "accuracy": m["accuracy"],
+                "precision": m["macro_precision"],
+                "recall": m["macro_recall"],
+                "f1": m["macro_f1"],
+                "macroF1": m["macro_f1"],
+                "confusionMatrix": m["confusion_matrix"],
+            }
+        )
+    return {
+        "testRows": d["test_rows"],
+        "confusionMatrixLabels": ["easy", "medium", "hard"],
+        "models": models,
+    }
 
 
 @app.get("/dataset-summary")

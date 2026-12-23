@@ -9,10 +9,10 @@ A self-contained, plain-English walkthrough and modular Python package mapping o
 | Path | What It Contains |
 | --- | --- |
 | [reports/6_step_pipeline_report.md](reports/6_step_pipeline_report.md) | Plain-English class report covering Steps 01–06 with embedded figures, mini glossary, and 60-second presentation cheat sheet |
-| [notebooks/6_step_pipeline_walkthrough.ipynb](notebooks/6_step_pipeline_walkthrough.ipynb) | Runnable, pre-executed Jupyter notebook calling `components/` and generating all 7 charts + `outputs/pipeline_summary.json` |
+| [notebooks/6_step_pipeline_walkthrough.ipynb](notebooks/6_step_pipeline_walkthrough.ipynb) | Runnable, pre-executed Jupyter notebook calling `components/` and generating all 9 charts + `outputs/pipeline_summary.json` |
 | [outputs/pipeline_summary.json](outputs/pipeline_summary.json) | Machine-readable verified dataset stats, leakage checks, and CV metrics exported by the notebook |
-| [assets/](assets/) | 7 high-resolution (180 DPI), slide-ready PNG charts (`fig_00` through `fig_06`) |
-| [components/config.py](components/config.py) | Verified repo paths, constants, colorblind-friendly palette, random seed, and `MPS`/`CPU` device helper |
+| [assets/](assets/) | 9 high-resolution (180 DPI), slide-ready PNG charts (`fig_00` through `fig_06c`) |
+| [components/config.py](components/config.py) | Verified repo paths, constants, colorblind-friendly palette, random seed, and TensorFlow `GPU`/`CPU` device helper |
 | [components/step01_data_collection.py](components/step01_data_collection.py) | Load the 23,189-row 3-class training set + safe schema & missing-value audits (never fits on `taco_test.csv`) |
 | [components/step02_data_preprocessing.py](components/step02_data_preprocessing.py) | Stateless shortcut/Markdown/LaTeX cleanup (`clean_text_for_tfidf`), empty `sample_io` handling, and validation |
 | [components/step03_feature_engineering.py](components/step03_feature_engineering.py) | 40 domain/constraint features, train-only Word+Char TF-IDF builder, numeric scaler, and cached train embedding loader |

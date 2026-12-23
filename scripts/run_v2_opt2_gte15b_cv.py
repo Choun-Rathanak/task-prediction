@@ -1,12 +1,12 @@
 """Option 2 (Pure 3-Class) — Master Locked 5-Fold CV Runner with [gte-Qwen2-1.5B + Qwen3-0.6B + BGE].
 
 Prerequisites:
-  Run notebooks/17_colab_extract_gte_qwen2_15b.ipynb on Google Colab T4 and place:
+  Run notebooks/19_colab_gte_qwen2_embeddings.ipynb on Google Colab T4 and place:
     - task-prediction/artifacts/train_gte_qwen2_15b.npy
     - task-prediction/artifacts/train_gte_qwen2_15b_meta.json
 
 Runs strictly on the locked 3-class 5-fold CV (NEVER touches taco_test.csv):
-  1. Invokes run_v2_opt2_gte15b_mlp.py in an isolated PyTorch process
+  1. Invokes run_v2_opt2_gte15b_mlp.py in an isolated TensorFlow process
   2. Runs Option 2 Low-Var Pruned-TF-IDF Calibrated LinearSVC with [1.0*gte1.5B + 0.8*Qwen3 + 0.5*BGE]
   3. Runs Option 2 Low-Var Extra-Trees LightGBM with [PCA(gte1.5B,160) + PCA(Qwen3,128) + PCA(BGE,64) + SVD(64) + 40 Domain]
   4. Runs Strict 2-Level Nested-CV Platt-Calibrated Non-Negative Simplex Ensemble with exact End-to-End Train-Val Gap
@@ -164,7 +164,7 @@ def main() -> None:
     t_total = time.perf_counter()
     if not GTE_EMB_PATH.exists():
         raise FileNotFoundError(
-            f"Missing {GTE_EMB_PATH}. Run notebooks/17_colab_extract_gte_qwen2_15b.ipynb on Colab T4 "
+            f"Missing {GTE_EMB_PATH}. Run notebooks/19_colab_gte_qwen2_embeddings.ipynb on Colab T4 "
             "and place train_gte_qwen2_15b.npy in task-prediction/artifacts/ first."
         )
 
@@ -187,10 +187,10 @@ def main() -> None:
     X_qwen = np.load(QWEN_EMB_PATH).astype(np.float32)
     X_bge = np.load(BGE_EMBEDDINGS_PATH).astype(np.float32)
 
-    # 1. Run isolated PyTorch MLP FIRST
+    # 1. Run isolated TensorFlow MLP FIRST
     mlp_npz = V2_OOF_DIR / "v2_opt2_gte15b_mlp_fold_probs.npz"
     if not mlp_npz.exists():
-        print("=== Step 1/4: Running Option 2 Multi-Encoder MLP (isolated PyTorch process) ===", flush=True)
+        print("=== Step 1/4: Running Option 2 Multi-Encoder MLP (isolated TensorFlow process) ===", flush=True)
         subprocess.run([sys.executable, str(Path(__file__).resolve().parent / "run_v2_opt2_gte15b_mlp.py")], check=True)
     else:
         print(f"=== Step 1/4: Reusing cached {mlp_npz.name} ===", flush=True)

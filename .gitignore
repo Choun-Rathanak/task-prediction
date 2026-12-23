@@ -9,6 +9,7 @@ __pycache__/
 
 # Local caches, logs & secrets
 .cache/
+.vite/
 .env
 .env.*
 *.log
@@ -23,3 +24,7 @@ data/
 *.joblib
 *.pkl
 *.pt
+*.keras
+*.npy
+*.npz
+*.csv.gz

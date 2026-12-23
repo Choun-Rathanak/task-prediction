@@ -83,8 +83,8 @@ from src.v2_features import (
 )
 
 EPS = 1e-6
-LOCKED_T1 = 0.48
-LOCKED_T2 = 0.50
+LOCKED_T1 = 0.50
+LOCKED_T2 = 0.48
 EXPECTED_TEST_PID_SHA = "05ad50993d5266a66f3ed7fd6f89890968d22defd4482cccc01631320f9b79b4"
 
 
@@ -238,7 +238,7 @@ def main() -> None:
     for p in (te_qwen_p, te_gte_p, te_bge_p):
         if not p.exists():
             raise FileNotFoundError(
-                f"Missing {p}. Run notebooks/18_colab_extract_test_embeddings_both.ipynb on Colab T4 "
+                f"Missing {p}. Run notebooks/20_colab_test_embeddings.ipynb on Colab T4 "
                 "and place the downloaded files in task-prediction/artifacts/ first."
             )
 
@@ -362,17 +362,17 @@ def main() -> None:
     # 3. Refit all 3 Stage 3 branches ONCE on 100% of the 23,189 training rows
     train_raw, test_raw = {}, {}
 
-    # 3A. Isolated PyTorch Multi-Encoder MLP (3 seeds averaged, locked CV median epochs=21)
+    # 3A. Isolated TensorFlow/Keras Multi-Encoder MLP (3 seeds averaged, locked CV median epochs=33)
     t_b = time.perf_counter()
     worker = Path(__file__).resolve().parent / "_opt2_refit_mlp_worker.py"
     with tempfile.TemporaryDirectory() as tmpd:
         in_npz, out_npz = Path(tmpd) / "in.npz", Path(tmpd) / "out.npz"
         np.savez(in_npz, X_tr=X_tr_mlp, Y_tr=np.column_stack([y1_tr, y2_tr]).astype(np.float32), X_te=X_te_mlp)
-        subprocess.run([sys.executable, str(worker), "--in-npz", str(in_npz), "--out-npz", str(out_npz), "--epochs", "21"], check=True)
+        subprocess.run([sys.executable, str(worker), "--in-npz", str(in_npz), "--out-npz", str(out_npz), "--epochs", "33"], check=True)
         mout = np.load(out_npz)
         train_raw["mlp"] = enforce_ordinal_monotonicity(mout["tr_probs"][:, 0], mout["tr_probs"][:, 1])
         test_raw["mlp"] = enforce_ordinal_monotonicity(mout["te_probs"][:, 0], mout["te_probs"][:, 1])
-    print(f"  [1/3] Refit Multi-Encoder MLP (3 seeds, 21 ep) in {time.perf_counter()-t_b:.1f}s", flush=True)
+    print(f"  [1/3] Refit Multi-Encoder MLP (3 seeds, 33 ep) in {time.perf_counter()-t_b:.1f}s", flush=True)
 
     # 3B. Multi-Encoder Extra-Trees LGB
     t_b = time.perf_counter()
@@ -443,7 +443,7 @@ def main() -> None:
     print("=" * 94)
     rows = [
         {"Split": "Train (100% Refit, N=23,189)", "Accuracy": m_tr["accuracy"], "Macro F1": m_tr["macro_f1"], "Medium F1": m_tr["medium_f1"], "QWK": m_tr["qwk"], "Severe Err %": m_tr["severe_err_rate"] * 100},
-        {"Split": "5-Fold CV Val (Stage 3 Locked)", "Accuracy": 0.6902, "Macro F1": float(cv_row["val_macro_f1"]), "Medium F1": float(cv_row["medium_f1"]), "QWK": float(cv_row["qwk"]), "Severe Err %": float(cv_row["severe_err_rate"]) * 100},
+        {"Split": "5-Fold CV Val (Stage 3 Locked)", "Accuracy": 0.6876, "Macro F1": float(cv_row["val_macro_f1"]), "Medium F1": float(cv_row["medium_f1"]), "QWK": float(cv_row["qwk"]), "Severe Err %": float(cv_row["severe_err_rate"]) * 100},
         {"Split": "Held-Out Test (taco_test.csv, N=2,494)", "Accuracy": m_te["accuracy"], "Macro F1": m_te["macro_f1"], "Medium F1": m_te["medium_f1"], "QWK": m_te["qwk"], "Severe Err %": m_te["severe_err_rate"] * 100},
     ]
     print(pd.DataFrame(rows).to_string(index=False, float_format=lambda x: f"{x:.4f}"))
@@ -496,7 +496,7 @@ def main() -> None:
         "locked_simplex_w2": dict(zip(bkeys, [round(float(x), 6) for x in w2_locked])),
         "metrics_train_100pct_refit": m_tr,
         "metrics_cv_val_stage3": {
-            "accuracy": 0.6902,
+            "accuracy": 0.6876,
             "macro_f1": float(cv_row["val_macro_f1"]),
             "medium_f1": float(cv_row["medium_f1"]),
             "qwk": float(cv_row["qwk"]),

@@ -144,16 +144,14 @@ export async function fetchMetrics(overrideUrl?: string): Promise<MetricsPayload
       return FALLBACK_METRICS;
     }
     const data = (await response.json()) as Partial<MetricsPayload>;
-    if (!Array.isArray(data.splits) || !Array.isArray(data.comparison) || !Array.isArray(data.confusionMatrix)) {
+    if (!Array.isArray(data.models) || data.models.length === 0) {
       return FALLBACK_METRICS;
     }
     return {
       source: 'api',
-      selectedModel: data.selectedModel ?? FALLBACK_METRICS.selectedModel,
-      splits: data.splits,
-      comparison: data.comparison,
+      testRows: data.testRows ?? FALLBACK_METRICS.testRows,
       confusionMatrixLabels: data.confusionMatrixLabels ?? FALLBACK_METRICS.confusionMatrixLabels,
-      confusionMatrix: data.confusionMatrix,
+      models: data.models,
     };
   } catch {
     return FALLBACK_METRICS;

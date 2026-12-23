@@ -1,7 +1,7 @@
 """Path A (Pure 3-Class) — Master Locked 5-Fold CV Runner with Qwen/Qwen3-Embedding-0.6B.
 
 Prerequisites:
-  Run notebooks/16_colab_extract_qwen3_embeddings.ipynb on Google Colab T4 and place:
+  Run notebooks/18_colab_qwen3_embeddings.ipynb on Google Colab T4 and place:
     - task-prediction/artifacts/train_qwen3_emb_06b.npy
     - task-prediction/artifacts/train_qwen3_emb_06b_meta.json
 
@@ -163,7 +163,7 @@ def main() -> None:
     t_total = time.perf_counter()
     if not QWEN_EMB_PATH.exists():
         raise FileNotFoundError(
-            f"Missing {QWEN_EMB_PATH}. Run notebooks/16_colab_extract_qwen3_embeddings.ipynb on Google Colab T4 "
+            f"Missing {QWEN_EMB_PATH}. Run notebooks/18_colab_qwen3_embeddings.ipynb on Google Colab T4 "
             "and place train_qwen3_emb_06b.npy in task-prediction/artifacts/ first."
         )
 

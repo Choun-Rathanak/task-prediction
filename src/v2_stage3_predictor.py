@@ -1,21 +1,23 @@
 """Reusable inference wrapper for the saved Stage 3 Champion Model Bundle.
 
 Loads ``artifacts/v2_stage3_final_model/`` (preprocessors + Calibrated LinearSVC +
-3-seed PyTorch MLP + locked Platt calibrators + non-negative Simplex weights +
-locked ordinal cutoffs (0.48, 0.50)) with zero LightGBM dependency (no macOS dual-libomp conflict).
+3-seed TensorFlow/Keras MLP + locked Platt calibrators + non-negative Simplex weights +
+locked ordinal cutoffs (0.50, 0.48)) with zero LightGBM dependency.
 """
 
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 from typing import Any
+
+os.environ.setdefault("TF_CPP_MIN_LOG_LEVEL", "2")
 
 import joblib
 import numpy as np
 import pandas as pd
-import torch
-import torch.nn as nn
+import tensorflow as tf
 from scipy import sparse
 from scipy.special import expit, logit
 
@@ -59,24 +61,39 @@ def _compute_40_domain_features(df: pd.DataFrame) -> pd.DataFrame:
     return out[cols]
 
 
-class LowVarOrdinalMLP(nn.Module):
-    def __init__(self, input_dim: int, in_drop: float = 0.20, h1_drop: float = 0.45, h2_drop: float = 0.45) -> None:
-        super().__init__()
-        self.net = nn.Sequential(
-            nn.Dropout(in_drop),
-            nn.Linear(input_dim, 192),
-            nn.LayerNorm(192),
-            nn.SiLU(),
-            nn.Dropout(h1_drop),
-            nn.Linear(192, 64),
-            nn.LayerNorm(64),
-            nn.SiLU(),
-            nn.Dropout(h2_drop),
-            nn.Linear(64, 2),
-        )
+def get_tf_device(prefer_gpu: bool = True) -> str:
+    """Return ``'GPU'`` when TensorFlow detects a physical GPU, otherwise ``'CPU'``."""
+    if prefer_gpu and tf.config.list_physical_devices("GPU"):
+        return "GPU"
+    return "CPU"
 
-    def forward(self, x: torch.Tensor) -> torch.Tensor:
-        return self.net(x)
+
+def build_low_var_ordinal_mlp(
+    input_dim: int,
+    in_drop: float = 0.20,
+    h1_drop: float = 0.45,
+    h2_drop: float = 0.45,
+) -> tf.keras.Model:
+    """Build the 2-threshold ordinal MLP (input_dim -> 192 -> 64 -> 2) in TensorFlow/Keras."""
+    return tf.keras.Sequential(
+        [
+            tf.keras.layers.Input(shape=(input_dim,), dtype="float32"),
+            tf.keras.layers.Dropout(in_drop),
+            tf.keras.layers.Dense(192),
+            tf.keras.layers.LayerNormalization(epsilon=1e-5),
+            tf.keras.layers.Activation("silu"),
+            tf.keras.layers.Dropout(h1_drop),
+            tf.keras.layers.Dense(64),
+            tf.keras.layers.LayerNormalization(epsilon=1e-5),
+            tf.keras.layers.Activation("silu"),
+            tf.keras.layers.Dropout(h2_drop),
+            tf.keras.layers.Dense(2),
+        ],
+        name="low_var_ordinal_mlp",
+    )
+
+
+LowVarOrdinalMLP = build_low_var_ordinal_mlp
 
 
 class Stage3DifficultyPredictor:
@@ -86,8 +103,8 @@ class Stage3DifficultyPredictor:
         self,
         config: dict[str, Any],
         sk_bundle: dict[str, Any],
-        mlp_models: list[LowVarOrdinalMLP],
-        device: torch.device,
+        mlp_models: list[tf.keras.Model],
+        device: str,
     ) -> None:
         self.config = config
         self.sk = sk_bundle
@@ -100,31 +117,31 @@ class Stage3DifficultyPredictor:
         cfg = json.loads((bdir / "ensemble_config.json").read_text(encoding="utf-8"))
         sk_bundle = joblib.load(bdir / "preprocessors_and_svm.joblib")
 
-        dev = torch.device(device) if device else torch.device("mps" if torch.backends.mps.is_available() else "cpu")
-        ckpt = torch.load(bdir / "mlp_3seed_weights.pt", map_location="cpu", weights_only=True)
-        in_dim = int(ckpt["input_dim"])
-        models: list[LowVarOrdinalMLP] = []
-        for sd in ckpt["state_dicts"]:
-            m = LowVarOrdinalMLP(
-                input_dim=in_dim,
-                in_drop=float(ckpt["in_drop"]),
-                h1_drop=float(ckpt["h1_drop"]),
-                h2_drop=float(ckpt["h2_drop"]),
-            )
-            m.load_state_dict(sd)
-            m.to(dev).eval()
-            models.append(m)
+        dev = device.upper() if device else get_tf_device()
+        model_files = cfg.get(
+            "mlp_model_files",
+            ["mlp_seed_42.keras", "mlp_seed_1042.keras", "mlp_seed_2042.keras"],
+        )
+        models: list[tf.keras.Model] = [
+            tf.keras.models.load_model(bdir / fname, compile=False) for fname in model_files
+        ]
         return cls(cfg, sk_bundle, models, dev)
 
-    @torch.no_grad()
     def _predict_mlp(self, X_mlp: np.ndarray, batch_size: int = 1024) -> tuple[np.ndarray, np.ndarray]:
         acc = np.zeros((len(X_mlp), 2), dtype=np.float64)
         n = len(X_mlp)
+        X_f = np.asarray(X_mlp, dtype=np.float32)
+        tf_dev = "/CPU:0" if self.device == "CPU" else None
         for m in self.mlp_models:
             chunks = []
             for i in range(0, n, batch_size):
-                xb = torch.from_numpy(X_mlp[i : i + batch_size]).to(device=self.device, dtype=torch.float32)
-                chunks.append(torch.sigmoid(m(xb)).cpu().numpy())
+                xb = tf.convert_to_tensor(X_f[i : i + batch_size], dtype=tf.float32)
+                if tf_dev is not None:
+                    with tf.device(tf_dev):
+                        logits = m(xb, training=False)
+                else:
+                    logits = m(xb, training=False)
+                chunks.append(tf.nn.sigmoid(logits).numpy())
             acc += np.vstack(chunks).astype(np.float64) / len(self.mlp_models)
         return enforce_ordinal_monotonicity(acc[:, 0], acc[:, 1])
 
