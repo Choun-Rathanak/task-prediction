@@ -1,5 +1,28 @@
 {
   "model_name": "v2_stage3_multi_encoder_ordinal_simplex",
+  "mlp_framework": "tensorflow",
+  "mlp_model_files": [
+    "mlp_seed_42.keras",
+    "mlp_seed_1042.keras",
+    "mlp_seed_2042.keras"
+  ],
+  "mlp_architecture": {
+    "input_dim": 456,
+    "hidden_dims": [
+      192,
+      64
+    ],
+    "in_drop": 0.2,
+    "h1_drop": 0.45,
+    "h2_drop": 0.45,
+    "seeds": [
+      42,
+      1042,
+      2042
+    ],
+    "epochs": 33,
+    "label_smoothing": 0.05
+  },
   "exp_id_cv": "v2_opt2_gte15b_ens_simplex",
   "exp_id_test": "v2_opt2_final_test_simplex",
   "classes": {
@@ -67,38 +90,38 @@
     },
     "mlp": {
       "p1": {
-        "a": 1.0312280127826032,
-        "b": 0.07894581590954003
+        "a": 1.0345793317190954,
+        "b": 0.08850654872628155
       },
       "p2": {
-        "a": 1.0120296993159192,
-        "b": -0.12130345301182575
+        "a": 1.0203098553406742,
+        "b": -0.11166898648291948
       }
     }
   },
   "simplex_weights": {
     "w1": {
-      "svm": 0.307483,
-      "mlp": 0.692517
+      "svm": 0.286002,
+      "mlp": 0.713998
     },
     "w2": {
-      "svm": 0.300152,
-      "mlp": 0.699848
+      "svm": 0.281103,
+      "mlp": 0.718897
     }
   },
   "locked_cutoffs": [
-    0.48,
-    0.5
+    0.5,
+    0.48
   ],
   "reference_metrics": {
-    "train_100pct_acc": 0.772,
-    "train_100pct_macro_f1": 0.775,
-    "cv_5fold_val_acc": 0.6902,
-    "cv_5fold_val_macro_f1": 0.694,
-    "held_out_test_acc": 0.6624,
-    "held_out_test_macro_f1": 0.6687,
-    "held_out_test_medium_f1": 0.5898,
-    "held_out_test_qwk": 0.6705,
-    "held_out_test_severe_err_rate": 0.01243
+    "train_100pct_acc": 0.7648,
+    "train_100pct_macro_f1": 0.7665,
+    "cv_5fold_val_acc": 0.6876,
+    "cv_5fold_val_macro_f1": 0.6912,
+    "held_out_test_acc": 0.6676,
+    "held_out_test_macro_f1": 0.6716,
+    "held_out_test_medium_f1": 0.5852,
+    "held_out_test_qwk": 0.6766,
+    "held_out_test_severe_err_rate": 0.01403
   }
 }

@@ -5,7 +5,7 @@ This directory holds our two final trained 3-class difficulty prediction ensembl
 | Folder | Model Name | Core Linear Model | 5-Fold CV Macro F1 | Held-Out Test Macro F1 | Severe ±2 Err (CV / Test) | Files |
 | --- | --- | --- | ---: | ---: | ---: | --- |
 | `logistic_regression_ensemble/` | **Logistic Regression Ensemble (LR + LightGBM)** | Logistic Regression | 0.6739 | 0.6616 | 2.79% / 2.33% | `logistic_regression_ensemble.joblib` (42 MB) |
-| `linear_svm_ensemble/` | **Linear SVM Ensemble (Linear SVM + MLP)** *(Winner)* | Linear SVM | **0.6940** | **0.6687** | **1.80% / 1.24%** | `preprocessors_and_svm.joblib`, `mlp_3seed_weights.pt`, `ensemble_config.json` (24 MB) |
+| `linear_svm_ensemble/` | **Linear SVM Ensemble (Linear SVM + MLP)** *(Winner)* | Linear SVM | **0.6912** | **0.6716** | **1.88% / 1.40%** | `preprocessors_and_svm.joblib`, `mlp_seed_*.keras`, `ensemble_config.json` (28 MB) |
 
 ---
 

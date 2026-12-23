@@ -1,0 +1,63 @@
+{
+  "test_rows": 2494,
+  "models": [
+    {
+      "name": "Logistic Regression Ensemble",
+      "description": "Hybrid ordinal Logistic Regression + LightGBM (weighted blend, locked cutoffs).",
+      "members": [
+        "Logistic Regression",
+        "LightGBM"
+      ],
+      "accuracy": 0.6635926222935045,
+      "macro_precision": 0.6553858171235367,
+      "macro_recall": 0.6745432595573441,
+      "macro_f1": 0.6615503437411537,
+      "confusion_matrix": [
+        [
+          364,
+          113,
+          23
+        ],
+        [
+          182,
+          524,
+          294
+        ],
+        [
+          35,
+          192,
+          767
+        ]
+      ]
+    },
+    {
+      "name": "Linear SVM Ensemble",
+      "description": "Calibrated Linear SVM + TensorFlow ordinal MLP (simplex-weighted blend, locked cutoffs).",
+      "members": [
+        "Linear SVM",
+        "TensorFlow Ordinal MLP"
+      ],
+      "accuracy": 0.6676022453889334,
+      "macro_precision": 0.6654771011605083,
+      "macro_recall": 0.67981220657277,
+      "macro_f1": 0.6715556583099449,
+      "confusion_matrix": [
+        [
+          370,
+          115,
+          15
+        ],
+        [
+          165,
+          560,
+          275
+        ],
+        [
+          20,
+          239,
+          735
+        ]
+      ]
+    }
+  ]
+}

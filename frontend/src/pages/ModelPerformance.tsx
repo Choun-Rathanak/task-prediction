@@ -4,7 +4,8 @@ import { fetchMetrics } from '../services/api';
 import { FALLBACK_METRICS, type MetricsPayload } from '../utils/fallbackData';
 import { DIFFICULTY_META } from '../utils/predictor';
 
-function pct(value: number): string {
+function pct(value: number | null): string {
+  if (value === null) return '—';
   return `${(value * 100).toFixed(1)}%`;
 }
 
@@ -25,8 +26,7 @@ export default function ModelPerformance() {
     };
   }, [settings.apiUrl]);
 
-  const maxCell = Math.max(1, ...metrics.confusionMatrix.flatMap((row) => row));
-  const isCompact = settings.density === 'compact';
+    const isCompact = settings.density === 'compact';
 
   return (
     <div className={isCompact ? 'space-y-5' : 'space-y-7'}>
@@ -36,19 +36,24 @@ export default function ModelPerformance() {
         </h1>
         <p className="text-xs text-zinc-500 dark:text-zinc-400">
           {metrics.source === 'api'
-            ? 'Existing three-class experiment results from backend'
-            : 'Existing three-class experiment results (reference data, not calculated in browser)'}
+            ? `Held-out test results of the two served ensembles (${metrics.testRows.toLocaleString()} problems), from backend`
+            : 'Backend unreachable: showing a static snapshot of real held-out test results'}
         </p>
       </header>
 
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+        <div className="xl:col-span-7 space-y-5">
+        {metrics.models.map((model) => {
+        const maxCell = Math.max(1, ...model.confusionMatrix.flatMap((row) => row));
+        return (
         <section
-          aria-label="Confusion matrix"
-          className="xl:col-span-7 bg-white dark:bg-[#111113] border border-zinc-200 dark:border-zinc-800 rounded-lg overflow-hidden"
+          key={model.model}
+          aria-label={`Confusion matrix - ${model.model}`}
+          className="bg-white dark:bg-[#111113] border border-zinc-200 dark:border-zinc-800 rounded-lg overflow-hidden"
         >
           <div className="px-5 py-4 border-b border-zinc-200 dark:border-zinc-800">
             <h2 className="text-base font-semibold text-zinc-950 dark:text-zinc-50">
-              3×3 Confusion Matrix (Test Set)
+              {model.model}: 3×3 Confusion Matrix (Test Set)
             </h2>
             <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
               Rows represent true labels; columns represent predicted labels across all three classes.
@@ -72,7 +77,7 @@ export default function ModelPerformance() {
                 </tr>
               </thead>
               <tbody>
-                {metrics.confusionMatrix.map((row, rowIndex) => {
+                {model.confusionMatrix.map((row, rowIndex) => {
                   const rowLabel = metrics.confusionMatrixLabels[rowIndex];
                   return (
                     <tr key={rowLabel}>
@@ -110,6 +115,9 @@ export default function ModelPerformance() {
             </table>
           </div>
         </section>
+        );
+        })}
+        </div>
 
         <section
           aria-label="Logistic Regression vs SVM comparison"
@@ -117,14 +125,14 @@ export default function ModelPerformance() {
         >
           <div className="px-5 py-4 border-b border-zinc-200 dark:border-zinc-800">
             <h2 className="text-base font-semibold text-zinc-950 dark:text-zinc-50">
-              Logistic Regression vs. SVM
+              Logistic Regression Ensemble vs. Linear SVM Ensemble
             </h2>
             <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
-              Test-set comparison over identical TF-IDF features.
+              Held-out test-set comparison of the two final ensembles (macro-averaged precision, recall and F1).
             </p>
           </div>
           <div className="divide-y divide-zinc-200 dark:divide-zinc-800">
-            {metrics.comparison.map((model) => (
+            {metrics.models.map((model) => (
               <div key={model.model} className="p-5 space-y-3">
                 <div className="flex items-baseline justify-between gap-2">
                   <h3 className="text-sm font-semibold text-zinc-950 dark:text-zinc-50">
@@ -135,7 +143,7 @@ export default function ModelPerformance() {
                   </span>
                 </div>
                 <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
-                  {model.notes}
+                  {model.description} Members: {model.members.join(' + ')}.
                 </p>
                 <div className="grid grid-cols-4 gap-2 pt-2 text-xs">
                   <div>

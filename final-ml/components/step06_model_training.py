@@ -23,7 +23,7 @@ from components.config import (
     RANDOM_SEED,
     V2_OOF_DIR,
     ensure_repo_on_path,
-    get_torch_device,
+    get_tf_device,
 )
 from components.step03_feature_engineering import (
     build_numeric_scaler,
@@ -151,7 +151,7 @@ def run_leakfree_cv_experiment(
     y = train_df["y_3class"].to_numpy(dtype=int)
     splits = iter_v2_folds(folds)
     pca_dim = 48 if fast_demo else 96
-    resolved_device = device or get_torch_device()
+    resolved_device = device.upper() if device else get_tf_device()
 
     model_kwargs: dict[str, Any] = dict(model_overrides or {})
     if model_name == "lgb_ordinal" and fast_demo:
@@ -226,7 +226,7 @@ def run_leakfree_cv_experiment(
         "model_name": model_name,
         "use_tfidf": use_tfidf,
         "embeddings_used": sorted(list(embeddings.keys())) if embeddings else [],
-        "device": resolved_device if model_name == "mlp_ordinal" else "cpu",
+        "device": resolved_device if model_name == "mlp_ordinal" else "CPU",
         "runtime_sec": elapsed_sec,
         "fold_cutoffs": fold_cutoffs,
         "train_macro_f1": round(cv_eval["train_macro_f1"], 4),
@@ -254,8 +254,8 @@ def load_champion_cv_oof_diagnostics(
 
     cumul_path = V2_OOF_DIR / f"{exp_id}_cumul_oof.npy"
     cumul = np.load(cumul_path)
-    # Apply the locked Stage-3 cutoffs (0.48, 0.50) to inspect OOF confusion matrix & per-class F1
-    y_pred_oof = predict_ordinal_cutoffs(cumul[:, 0], cumul[:, 1], 0.48, 0.50)
+    # Apply the locked Stage-3 cutoffs (0.50, 0.48) to inspect OOF confusion matrix & per-class F1
+    y_pred_oof = predict_ordinal_cutoffs(cumul[:, 0], cumul[:, 1], 0.50, 0.48)
     detailed = compute_detailed_metrics(y_true, y_pred_oof)
 
     # Fold-wise breakdown using locked cutoffs
@@ -276,7 +276,7 @@ def load_champion_cv_oof_diagnostics(
         "exp_id": exp_id,
         "model_label": "Linear SVM Ensemble (Linear SVM + MLP)",
         "family": "Linear SVM",
-        "locked_cutoffs": [0.48, 0.50],
+        "locked_cutoffs": [0.50, 0.48],
         "tracker_cv_metrics": {
             "train_macro_f1": round(float(row["train_macro_f1"]), 4),
             "val_macro_f1": round(float(row["val_macro_f1"]), 4),

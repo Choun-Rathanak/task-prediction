@@ -17,7 +17,7 @@ from components.config import (
     REPO_ROOT,
     RESULTS_DIR,
     ensure_repo_on_path,
-    get_torch_device,
+    get_tf_device,
 )
 
 __all__ = [
@@ -37,5 +37,5 @@ __all__ = [
     "REPO_ROOT",
     "RESULTS_DIR",
     "ensure_repo_on_path",
-    "get_torch_device",
+    "get_tf_device",
 ]

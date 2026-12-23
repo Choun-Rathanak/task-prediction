@@ -2,7 +2,7 @@
   "metadata": {
     "fast_demo": true,
     "random_seed": 42,
-    "torch_device": "cpu",
+    "tf_device": "CPU",
     "task_type": "3-class ordered difficulty classification (Easy=0, Medium=1, Hard=2)",
     "diagram_mapping": [
       {
@@ -488,13 +488,13 @@
         "model_label": "Linear SVM Ensemble (Linear SVM + MLP)",
         "family": "Linear SVM",
         "branch": "ensemble",
-        "train_macro_f1": 0.7945,
-        "val_macro_f1": 0.694,
-        "val_macro_f1_std": 0.0072,
-        "medium_f1": 0.5809,
-        "train_val_gap": 0.1005,
-        "qwk": 0.7201,
-        "severe_err_pct": 1.8,
+        "train_macro_f1": 0.7804,
+        "val_macro_f1": 0.6912,
+        "val_macro_f1_std": 0.0108,
+        "medium_f1": 0.5766,
+        "train_val_gap": 0.0892,
+        "qwk": 0.7168,
+        "severe_err_pct": 1.88,
         "decision": "keep"
       }
     ]
@@ -509,8 +509,8 @@
         "gte15b",
         "qwen3"
       ],
-      "device": "cpu",
-      "runtime_sec": 12.41,
+      "device": "CPU",
+      "runtime_sec": 12.09,
       "fold_cutoffs": [
         [
           0.6,
@@ -790,96 +790,96 @@
       "model_label": "Linear SVM Ensemble (Linear SVM + MLP)",
       "family": "Linear SVM",
       "locked_cutoffs": [
-        0.48,
-        0.5
+        0.5,
+        0.48
       ],
       "tracker_cv_metrics": {
-        "train_macro_f1": 0.7945,
-        "val_macro_f1": 0.694,
-        "val_macro_f1_std": 0.0072,
-        "medium_f1": 0.5809,
-        "train_val_gap": 0.1005,
-        "qwk": 0.7201,
-        "severe_err_pct": 1.8
+        "train_macro_f1": 0.7804,
+        "val_macro_f1": 0.6912,
+        "val_macro_f1_std": 0.0108,
+        "medium_f1": 0.5766,
+        "train_val_gap": 0.0892,
+        "qwk": 0.7168,
+        "severe_err_pct": 1.88
       },
       "pooled_oof_at_locked_cutoffs": {
-        "macro_f1": 0.6957,
-        "accuracy": 0.6909,
-        "qwk": 0.7202,
-        "severe_err_pct": 1.7,
+        "macro_f1": 0.6929,
+        "accuracy": 0.6897,
+        "qwk": 0.7195,
+        "severe_err_pct": 1.89,
         "per_class": {
           "Easy": {
-            "precision": 0.8145,
-            "recall": 0.745,
-            "f1": 0.7782,
+            "precision": 0.8049,
+            "recall": 0.7555,
+            "f1": 0.7794,
             "support": 7243
           },
           "Medium": {
-            "precision": 0.5727,
-            "recall": 0.604,
-            "f1": 0.5879,
+            "precision": 0.5784,
+            "recall": 0.5733,
+            "f1": 0.5758,
             "support": 8000
           },
           "Hard": {
-            "precision": 0.7128,
-            "recall": 0.729,
-            "f1": 0.7208,
+            "precision": 0.7014,
+            "recall": 0.7469,
+            "f1": 0.7234,
             "support": 7946
           }
         },
         "confusion_matrix": [
           [
-            5396,
-            1626,
-            221
+            5472,
+            1526,
+            245
           ],
           [
-            1055,
-            4832,
-            2113
+            1132,
+            4586,
+            2282
           ],
           [
-            174,
-            1979,
-            5793
+            194,
+            1817,
+            5935
           ]
         ]
       },
       "per_fold_locked_cutoffs": [
         {
           "fold": 0,
-          "val_macro_f1": 0.6874,
-          "medium_f1": 0.5747,
-          "qwk": 0.716,
-          "severe_err_pct": 1.55
-        },
-        {
-          "fold": 1,
-          "val_macro_f1": 0.7032,
-          "medium_f1": 0.5906,
-          "qwk": 0.7325,
-          "severe_err_pct": 1.57
-        },
-        {
-          "fold": 2,
-          "val_macro_f1": 0.6979,
-          "medium_f1": 0.5961,
-          "qwk": 0.721,
-          "severe_err_pct": 1.57
-        },
-        {
-          "fold": 3,
-          "val_macro_f1": 0.6918,
-          "medium_f1": 0.5861,
-          "qwk": 0.7131,
+          "val_macro_f1": 0.6845,
+          "medium_f1": 0.5605,
+          "qwk": 0.7151,
           "severe_err_pct": 1.85
         },
         {
+          "fold": 1,
+          "val_macro_f1": 0.7018,
+          "medium_f1": 0.5805,
+          "qwk": 0.7335,
+          "severe_err_pct": 1.7
+        },
+        {
+          "fold": 2,
+          "val_macro_f1": 0.7038,
+          "medium_f1": 0.5931,
+          "qwk": 0.7298,
+          "severe_err_pct": 1.7
+        },
+        {
+          "fold": 3,
+          "val_macro_f1": 0.6814,
+          "medium_f1": 0.565,
+          "qwk": 0.7048,
+          "severe_err_pct": 2.05
+        },
+        {
           "fold": 4,
-          "val_macro_f1": 0.698,
-          "medium_f1": 0.5921,
-          "qwk": 0.7182,
-          "severe_err_pct": 1.96
+          "val_macro_f1": 0.6929,
+          "medium_f1": 0.5797,
+          "qwk": 0.7141,
+          "severe_err_pct": 2.16
         }
       ],
       "historical_held_out_test": {
@@ -887,63 +887,63 @@
         "model_label": "Linear SVM Ensemble (Linear SVM + MLP)",
         "exp_id": "v2_opt2_final_test_simplex",
         "locked_cutoffs": [
-          0.48,
-          0.5
+          0.5,
+          0.48
         ],
         "metrics_cv_val_stage3": {
-          "accuracy": 0.6902,
-          "macro_f1": 0.693998,
-          "medium_f1": 0.580894,
-          "qwk": 0.720118,
-          "severe_err_rate": 0.017983
+          "accuracy": 0.6876,
+          "macro_f1": 0.691246,
+          "medium_f1": 0.576643,
+          "qwk": 0.716752,
+          "severe_err_rate": 0.018845
         },
         "metrics_held_out_test": {
-          "macro_f1": 0.668687923156261,
-          "medium_f1": 0.5897824987354577,
-          "qwk": 0.6705289503139307,
-          "severe_err_rate": 0.012429831595829992,
-          "accuracy": 0.6623897353648757,
-          "log_loss_p1": 0.2825175939440662,
-          "log_loss_p2": 0.42363169741262663,
-          "log_loss_mean": 0.35307464567834645,
-          "brier_mean": 0.11423354731372487,
-          "ece_mean": 0.04588609441707692
+          "macro_f1": 0.6715556583099449,
+          "medium_f1": 0.5851619644723093,
+          "qwk": 0.6765714234936122,
+          "severe_err_rate": 0.014033680834001604,
+          "accuracy": 0.6676022453889334,
+          "log_loss_p1": 0.28240089452827166,
+          "log_loss_p2": 0.424615275448622,
+          "log_loss_mean": 0.3535080849884468,
+          "brier_mean": 0.11443608897536135,
+          "ece_mean": 0.04566469714148054
         },
         "per_class_test": {
           "Easy": {
             "support": 500,
-            "precision": 0.6759259259259259,
-            "recall": 0.73,
-            "f1": 0.7019230769230769
+            "precision": 0.6666666666666666,
+            "recall": 0.74,
+            "f1": 0.7014218009478673
           },
           "Medium": {
             "support": 1000,
-            "precision": 0.5967246673490276,
-            "recall": 0.583,
-            "f1": 0.5897824987354577
+            "precision": 0.612691466083151,
+            "recall": 0.56,
+            "f1": 0.5851619644723093
           },
           "Hard": {
             "support": 994,
-            "precision": 0.7205731832139202,
-            "recall": 0.7082494969818913,
-            "f1": 0.7143581938102486
+            "precision": 0.7170731707317073,
+            "recall": 0.7394366197183099,
+            "f1": 0.7280832095096582
           }
         },
         "confusion_matrix_test": [
           [
-            365,
-            123,
-            12
+            370,
+            115,
+            15
           ],
           [
-            156,
-            583,
-            261
+            165,
+            560,
+            275
           ],
           [
-            19,
-            271,
-            704
+            20,
+            239,
+            735
           ]
         ]
       }
@@ -956,6 +956,8 @@
     "fig_03_feature_engineering.png",
     "fig_04_dataset_splitting.png",
     "fig_05_model_selection.png",
-    "fig_06_model_training.png"
+    "fig_06_model_training.png",
+    "fig_06b_lr_confusion_matrix.png",
+    "fig_06c_heldout_test_comparison.png"
   ]
 }

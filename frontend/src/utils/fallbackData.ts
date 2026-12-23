@@ -1,31 +1,22 @@
 import type { KnownDifficultyClass } from './predictor';
 
-export interface SplitMetric {
-  split: 'Training' | 'Validation' | 'Testing';
-  accuracy: number;
-  precision: number;
-  recall: number;
-  f1: number;
-  macroF1: number;
-}
-
-export interface ModelComparisonRow {
+export interface EnsembleMetric {
   model: string;
+  description: string;
+  members: string[];
   accuracy: number;
   precision: number;
   recall: number;
   f1: number;
   macroF1: number;
-  notes: string;
+  confusionMatrix: number[][];
 }
 
 export interface MetricsPayload {
   source: 'api' | 'fallback';
-  selectedModel: string;
-  splits: SplitMetric[];
-  comparison: ModelComparisonRow[];
+  testRows: number;
   confusionMatrixLabels: KnownDifficultyClass[];
-  confusionMatrix: number[][];
+  models: EnsembleMetric[];
 }
 
 export interface ClassDistributionItem {
@@ -65,42 +56,44 @@ export interface DatasetSummaryPayload {
 }
 
 /**
- * Existing offline three-class experiment results shown ONLY when optional
- * GET /metrics is unavailable on the FastAPI backend. Never used for POST /predict.
+ * Snapshot of results/final_ensembles_test_results.json (real held-out test results of the
+ * two served ensembles), used ONLY when GET /metrics is unavailable.
  */
 export const FALLBACK_METRICS: MetricsPayload = {
   source: 'fallback',
-  selectedModel: 'TF-IDF + Linear SVM',
-  splits: [
-    { split: 'Training', accuracy: 0.914, precision: 0.913, recall: 0.914, f1: 0.913, macroF1: 0.912 },
-    { split: 'Validation', accuracy: 0.881, precision: 0.880, recall: 0.881, f1: 0.880, macroF1: 0.879 },
-    { split: 'Testing', accuracy: 0.873, precision: 0.872, recall: 0.873, f1: 0.872, macroF1: 0.871 },
-  ],
-  comparison: [
-    {
-      model: 'Logistic Regression',
-      accuracy: 0.854,
-      precision: 0.853,
-      recall: 0.854,
-      f1: 0.853,
-      macroF1: 0.852,
-      notes: 'Multinomial L2-regularized baseline over TF-IDF n-grams (1–2).',
-    },
-    {
-      model: 'Linear SVM (Selected)',
-      accuracy: 0.873,
-      precision: 0.872,
-      recall: 0.873,
-      f1: 0.872,
-      macroF1: 0.871,
-      notes: 'Calibrated LinearSVC classifier achieving highest test Macro-F1.',
-    },
-  ],
+  testRows: 2494,
   confusionMatrixLabels: ['easy', 'medium', 'hard'],
-  confusionMatrix: [
-    [510, 52, 11],
-    [48, 496, 42],
-    [14, 49, 482],
+  models: [
+    {
+      model: 'Logistic Regression Ensemble',
+      description: 'Hybrid ordinal Logistic Regression + LightGBM (weighted blend, locked cutoffs).',
+      members: ['Logistic Regression', 'LightGBM'],
+      accuracy: 0.6635926222935045,
+      precision: 0.6553858171235367,
+      recall: 0.6745432595573441,
+      f1: 0.6615503437411537,
+      macroF1: 0.6615503437411537,
+      confusionMatrix: [
+        [364, 113, 23],
+        [182, 524, 294],
+        [35, 192, 767],
+      ],
+    },
+    {
+      model: 'Linear SVM Ensemble',
+      description: 'Calibrated Linear SVM + TensorFlow ordinal MLP (simplex-weighted blend, locked cutoffs).',
+      members: ['Linear SVM', 'TensorFlow Ordinal MLP'],
+      accuracy: 0.6676022453889334,
+      precision: 0.6654771011605083,
+      recall: 0.67981220657277,
+      f1: 0.6715556583099449,
+      macroF1: 0.6715556583099449,
+      confusionMatrix: [
+        [370, 115, 15],
+        [165, 560, 275],
+        [20, 239, 735],
+      ],
+    },
   ],
 };
 

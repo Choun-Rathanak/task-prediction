@@ -1,6 +1,6 @@
 """Option 2 (Pure 3-Class) — Low-Var Label-Smoothed Tabular MLP with [gte-Qwen2-1.5B + Qwen3-0.6B + BGE].
 
-PyTorch-only isolated process (no LightGBM import -> zero macOS dual-libomp conflict).
+TensorFlow/Keras isolated process.
 Uses natural-variance PCA(gte1.5B, 160) + PCA(Qwen3, 128) + PCA(BGE, 64) + SVD(64) + scaled 40 domain,
 with 3-seed averaging per fold, label smoothing 0.05, and strict 15% inner early stopping.
 NEVER touches taco_test.csv.
@@ -8,19 +8,20 @@ NEVER touches taco_test.csv.
 
 from __future__ import annotations
 
-import copy
 import hashlib
 import json
+import os
 import random
 import sys
 import time
 import warnings
 from pathlib import Path
 
+os.environ.setdefault("TF_CPP_MIN_LOG_LEVEL", "2")
+
 import numpy as np
 import pandas as pd
-import torch
-import torch.nn as nn
+import tensorflow as tf
 from sklearn.compose import ColumnTransformer
 from sklearn.decomposition import PCA, TruncatedSVD
 from sklearn.feature_extraction.text import TfidfVectorizer
@@ -28,7 +29,6 @@ from sklearn.impute import SimpleImputer
 from sklearn.metrics import log_loss
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import StandardScaler
-from torch.utils.data import DataLoader, TensorDataset
 
 warnings.filterwarnings("ignore", category=UserWarning)
 warnings.filterwarnings("ignore", category=DeprecationWarning)
@@ -74,9 +74,7 @@ SEEDS_PER_FOLD = [42, 1042, 2042]
 def set_all_seeds(seed: int) -> None:
     random.seed(seed)
     np.random.seed(seed)
-    torch.manual_seed(seed)
-    if torch.backends.mps.is_available():
-        torch.mps.manual_seed(seed)
+    tf.keras.utils.set_random_seed(seed)
 
 
 def make_ordinal_targets(y: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
@@ -113,33 +111,33 @@ def build_clean_tfidf_ct() -> ColumnTransformer:
     )
 
 
-class LowVarOrdinalMLP(nn.Module):
-    def __init__(self, input_dim: int, in_drop: float = 0.20, h1_drop: float = 0.45, h2_drop: float = 0.45) -> None:
-        super().__init__()
-        self.net = nn.Sequential(
-            nn.Dropout(in_drop),
-            nn.Linear(input_dim, 192),
-            nn.LayerNorm(192),
-            nn.SiLU(),
-            nn.Dropout(h1_drop),
-            nn.Linear(192, 64),
-            nn.LayerNorm(64),
-            nn.SiLU(),
-            nn.Dropout(h2_drop),
-            nn.Linear(64, 2),
-        )
+def build_low_var_ordinal_mlp(
+    input_dim: int, in_drop: float = 0.20, h1_drop: float = 0.45, h2_drop: float = 0.45
+) -> tf.keras.Model:
+    return tf.keras.Sequential(
+        [
+            tf.keras.layers.Input(shape=(input_dim,), dtype="float32"),
+            tf.keras.layers.Dropout(in_drop),
+            tf.keras.layers.Dense(192),
+            tf.keras.layers.LayerNormalization(epsilon=1e-5),
+            tf.keras.layers.Activation("silu"),
+            tf.keras.layers.Dropout(h1_drop),
+            tf.keras.layers.Dense(64),
+            tf.keras.layers.LayerNormalization(epsilon=1e-5),
+            tf.keras.layers.Activation("silu"),
+            tf.keras.layers.Dropout(h2_drop),
+            tf.keras.layers.Dense(2),
+        ],
+        name="low_var_ordinal_mlp",
+    )
 
-    def forward(self, x: torch.Tensor) -> torch.Tensor:
-        return self.net(x)
 
-
-@torch.no_grad()
-def predict_proba(model: nn.Module, X: np.ndarray, device: torch.device, batch_size: int = 1024) -> np.ndarray:
-    model.eval()
+def predict_proba(model: tf.keras.Model, X: np.ndarray, batch_size: int = 1024) -> np.ndarray:
     chunks = []
-    for i in range(0, len(X), batch_size):
-        xb = torch.from_numpy(X[i : i + batch_size]).to(device=device, dtype=torch.float32)
-        chunks.append(torch.sigmoid(model(xb)).cpu().numpy())
+    X_f = np.asarray(X, dtype=np.float32)
+    for i in range(0, len(X_f), batch_size):
+        xb = tf.convert_to_tensor(X_f[i : i + batch_size], dtype=tf.float32)
+        chunks.append(tf.nn.sigmoid(model(xb, training=False)).numpy())
     return np.vstack(chunks).astype(np.float64)
 
 
@@ -149,48 +147,34 @@ def train_one_seed(
     X_es: np.ndarray,
     Y_es_raw: np.ndarray,
     seed: int,
-    device: torch.device,
-) -> tuple[nn.Module, int, float]:
+) -> tuple[tf.keras.Model, int, float]:
+    tf.keras.backend.clear_session()
     set_all_seeds(seed)
-    gen = torch.Generator().manual_seed(seed)
-    loader = DataLoader(
-        TensorDataset(torch.from_numpy(X_fit), torch.from_numpy(Y_fit_sm)),
-        batch_size=256,
-        shuffle=True,
-        generator=gen,
+    model = build_low_var_ordinal_mlp(input_dim=X_fit.shape[1], in_drop=0.20, h1_drop=0.45, h2_drop=0.45)
+    model.compile(
+        optimizer=tf.keras.optimizers.AdamW(learning_rate=8e-4, weight_decay=3e-2, global_clipnorm=1.0),
+        loss=tf.keras.losses.BinaryCrossentropy(from_logits=True),
     )
-    model = LowVarOrdinalMLP(input_dim=X_fit.shape[1], in_drop=0.20, h1_drop=0.45, h2_drop=0.45).to(device)
-    crit = nn.BCEWithLogitsLoss()
-    opt = torch.optim.AdamW(model.parameters(), lr=8e-4, weight_decay=3e-2)
-    sched = torch.optim.lr_scheduler.ReduceLROnPlateau(opt, mode="min", factor=0.5, patience=3)
-
-    X_es_t = torch.from_numpy(X_es).to(device=device, dtype=torch.float32)
-    Y_es_t = torch.from_numpy(Y_es_raw).to(device=device, dtype=torch.float32)
-
-    best_loss, best_ep, no_imp = float("inf"), 0, 0
-    best_state = copy.deepcopy(model.state_dict())
-    for ep in range(1, 71):
-        model.train()
-        for xb, yb in loader:
-            xb = xb.to(device=device, dtype=torch.float32)
-            yb = yb.to(device=device, dtype=torch.float32)
-            opt.zero_grad(set_to_none=True)
-            loss = crit(model(xb), yb)
-            loss.backward()
-            torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
-            opt.step()
-        model.eval()
-        with torch.no_grad():
-            es_loss = float(crit(model(X_es_t), Y_es_t).item())
-        sched.step(es_loss)
-        if es_loss < best_loss - 1e-5:
-            best_loss, best_ep, no_imp = es_loss, ep, 0
-            best_state = copy.deepcopy(model.state_dict())
-        else:
-            no_imp += 1
-            if no_imp >= 8:
-                break
-    model.load_state_dict(best_state)
+    callbacks = [
+        tf.keras.callbacks.ReduceLROnPlateau(monitor="val_loss", mode="min", factor=0.5, patience=3, min_delta=0.0),
+        tf.keras.callbacks.EarlyStopping(
+            monitor="val_loss", mode="min", min_delta=1e-5, patience=8, restore_best_weights=True
+        ),
+    ]
+    history = model.fit(
+        X_fit,
+        Y_fit_sm,
+        validation_data=(X_es, Y_es_raw),
+        batch_size=256,
+        epochs=70,
+        shuffle=True,
+        callbacks=callbacks,
+        verbose=0,
+    )
+    val_losses = history.history["val_loss"]
+    best_idx = int(np.argmin(val_losses))
+    best_ep = best_idx + 1
+    best_loss = float(val_losses[best_idx])
     return model, best_ep, best_loss
 
 
@@ -198,7 +182,7 @@ def main() -> None:
     t0 = time.perf_counter()
     if not GTE_EMB_PATH.exists():
         raise FileNotFoundError(
-            f"Missing {GTE_EMB_PATH}. Run notebooks/17_colab_extract_gte_qwen2_15b.ipynb on Colab T4 "
+            f"Missing {GTE_EMB_PATH}. Run notebooks/19_colab_gte_qwen2_embeddings.ipynb on Colab T4 "
             "and place train_gte_qwen2_15b.npy in task-prediction/artifacts/ first."
         )
 
@@ -228,12 +212,11 @@ def main() -> None:
         dom_prep[c] = np.log1p(np.maximum(dom_prep[c].to_numpy(dtype=np.float64), 0.0))
     X_dom_all = dom_prep.to_numpy(dtype=np.float32)
 
-    device = torch.device("mps" if torch.backends.mps.is_available() else "cpu")
-    torch.set_num_threads(min(8, torch.get_num_threads()))
+    device_label = "GPU" if tf.config.list_physical_devices("GPU") else "CPU"
     label_smooth = 0.05
 
     print(
-        f"=== Option 2 (3-Class) Multi-Encoder MLP: gte1.5B {X_gte.shape} + Qwen3 {X_qwen.shape} + BGE {X_bge.shape} ===",
+        f"=== Option 2 (3-Class) TensorFlow Multi-Encoder MLP ({device_label}): gte1.5B {X_gte.shape} + Qwen3 {X_qwen.shape} + BGE {X_bge.shape} ===",
         flush=True,
     )
     p1_oof = np.empty(EXPECTED_TRAIN_ROWS, dtype=np.float64)
@@ -241,7 +224,7 @@ def main() -> None:
     fold_tr_p1, fold_tr_p2, fold_tr_true = [], [], []
 
     for k, (tr_idx, va_idx) in enumerate(outer_splits):
-        tf = time.perf_counter()
+        t_fold = time.perf_counter()
         y_tr_all = y_3class[tr_idx]
         idx_loc = np.arange(len(y_tr_all))
         fit_loc, es_loc = train_test_split(idx_loc, test_size=0.15, stratify=y_tr_all, random_state=RANDOM_SEED + k)
@@ -292,9 +275,9 @@ def main() -> None:
         va_acc = np.zeros((len(va_idx), 2), dtype=np.float64)
         eps, esls = [], []
         for s_base in SEEDS_PER_FOLD:
-            m, ep, esl = train_one_seed(X_fit, Y_fit_sm, X_es, Y_es_raw, seed=s_base + k, device=device)
-            tr_acc += predict_proba(m, X_tr_all, device=device) / len(SEEDS_PER_FOLD)
-            va_acc += predict_proba(m, X_va, device=device) / len(SEEDS_PER_FOLD)
+            m, ep, esl = train_one_seed(X_fit, Y_fit_sm, X_es, Y_es_raw, seed=s_base + k)
+            tr_acc += predict_proba(m, X_tr_all) / len(SEEDS_PER_FOLD)
+            va_acc += predict_proba(m, X_va) / len(SEEDS_PER_FOLD)
             eps.append(ep)
             esls.append(round(esl, 4))
 
@@ -304,7 +287,7 @@ def main() -> None:
         fold_tr_p1.append(p1_tr)
         fold_tr_p2.append(p2_tr)
         fold_tr_true.append(y_tr_all)
-        print(f"  Fold {k}: eps={eps}, es_loss={esls} ({time.perf_counter()-tf:.1f}s)", flush=True)
+        print(f"  Fold {k}: eps={eps}, es_loss={esls} ({time.perf_counter()-t_fold:.1f}s)", flush=True)
 
     nst_tr_preds, nst_va_preds = [], []
     for k, (tr_idx, va_idx) in enumerate(outer_splits):
@@ -333,7 +316,7 @@ def main() -> None:
         exp_id=exp_id,
         branch="mlp",
         change_summary=(
-            f"v2 Option 2 3-Class Low-Var Multi-Encoder MLP (gte-Qwen2-1.5B PCA160 + Qwen3-0.6B PCA128 + BGE PCA64 + SVD64 + 40 dom, "
+            f"v2 Option 2 3-Class Low-Var TensorFlow Multi-Encoder MLP (gte-Qwen2-1.5B PCA160 + Qwen3-0.6B PCA128 + BGE PCA64 + SVD64 + 40 dom, "
             f"3-seed avg, in_drop=0.20, drop=0.45, wd=3e-2, ls=0.05, 15% inner ES, LL=({ll1:.4f},{ll2:.4f}))"
         ),
         train_macro_f1=res["train_macro_f1"],

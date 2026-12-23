@@ -7,6 +7,7 @@ so every module works whether imported from a notebook or executed via
 
 from __future__ import annotations
 
+import os
 import sys
 from pathlib import Path
 from typing import Any
@@ -162,16 +163,17 @@ def ensure_repo_on_path() -> Path:
     return REPO_ROOT
 
 
-def get_torch_device(prefer_mps: bool = True) -> str:
-    """Return ``'mps'`` on Apple Silicon when available, otherwise ``'cpu'``."""
+def get_tf_device(prefer_gpu: bool = True) -> str:
+    """Return ``'GPU'`` when TensorFlow detects a physical GPU, otherwise ``'CPU'``."""
     try:
-        import torch
+        os.environ.setdefault("TF_CPP_MIN_LOG_LEVEL", "2")
+        import tensorflow as tf
 
-        if prefer_mps and hasattr(torch.backends, "mps") and torch.backends.mps.is_available():
-            return "mps"
+        if prefer_gpu and tf.config.list_physical_devices("GPU"):
+            return "GPU"
     except Exception:
         pass
-    return "cpu"
+    return "CPU"
 
 
 def verify_environment() -> dict[str, Any]:
@@ -185,7 +187,7 @@ def verify_environment() -> dict[str, Any]:
         "v2_folds_exists": V2_FOLDS_NPY.exists(),
         "v2_tracker_exists": V2_TRACKER_CSV.exists(),
         "cached_embeddings_present": {k: p.exists() for k, p in CACHED_TRAIN_EMBEDDINGS.items()},
-        "torch_device": get_torch_device(),
+        "tf_device": get_tf_device(),
     }
 
 

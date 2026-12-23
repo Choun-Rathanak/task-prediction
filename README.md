@@ -7,7 +7,7 @@ The repository covers the full 3-class modeling lifecycle plus a web application
 - **Balanced 3-class TF-IDF baselines** (`E3` Logistic Regression, `E4` Linear SVM, `E5` Train/Val/Test analysis)
 - **v1 Iterative Modeling Pipeline (`Steps 1–6`):** leak-free 5-fold CV, full-data 3-class merging (`23,189` training rows), domain & character-n-gram feature engineering, Head+Tail `BAAI/bge-base-en-v1.5` dense embeddings, Frank & Hall ordinal modeling, regularized LightGBM + Linear Ordinal ensembling, website shortcut auditing, and one-time held-out test evaluation
 - **v2 Cycle (in progress):** a locked leak-free 5-fold CV harness (`src/v2_cv_harness.py`), experiment tracker (`results/v2_experiment_tracker.csv`), lightweight CPU-only ordinal benchmarks, Markdown-proxy auditing, and `ModernBERT-base` ordinal fine-tuning
-- **Web Application (`backend/` & `src/`):** a FastAPI inference backend (`backend/`) and a React + Vite frontend (`src/`)
+- **Web Application (`backend/` & `frontend/`):** a FastAPI inference backend (`backend/`) and a React + Vite frontend (`frontend/`)
 
 The trained v1 final ensemble is serialized to `artifacts/step6_final_ensemble_bundle.joblib` (git-ignored).
 
@@ -87,7 +87,7 @@ From `reports/step6_final_evaluation_report.md` and `results/step6_final_test_re
 
 ### 3. v2 Locked 5-Fold CV Baselines (In Progress)
 
-`src/v2_cv_harness.py` and `notebooks/12_v2_step1_lock_cv_harness.ipynb` lock a deterministic 5-fold split (`artifacts/v2_cv_folds.npy`, zero test/val touches, balanced across every underlying difficulty tier and 3-class label) and log Row-0 3-class baselines in `results/v2_experiment_tracker.csv`:
+`src/v2_cv_harness.py` and `notebooks/13_v2_cv_setup.ipynb` lock a deterministic 5-fold split (`artifacts/v2_cv_folds.npy`, zero test/val touches, balanced across every underlying difficulty tier and 3-class label) and log Row-0 3-class baselines in `results/v2_experiment_tracker.csv`:
 
 | `exp_id` | Branch | Train Macro F1 | Val Macro F1 (mean ± std) | Medium F1 | Train–Val Gap | QWK | Severe Err % |
 | --- | --- | ---: | :---: | ---: | ---: | ---: | ---: |
@@ -122,16 +122,16 @@ From `reports/step6_final_evaluation_report.md` and `results/step6_final_test_re
 | `02_data_cleaning_and_preprocessing.ipynb` | **E1:** Clean HTML/LaTeX/Markdown, drop conflicting/duplicate descriptions, create stratified splits. |
 | `03_TFIDF_feature_extraction.ipynb` | **E2:** Fit train-only 10k TF-IDF vectorizer and export `data/features/tfidf/`. |
 | `04_TFIDF_logistic_regression.ipynb` | **E3 (3-Class Balanced):** Balanced 3-class Logistic Regression baseline. |
-| `05_TFIDF_svm.ipynb` | **E4 (3-Class Balanced):** Balanced 3-class Linear SVM baseline. |
-| `06_train_val_test_performance_analysis.ipynb` | **E5:** Combined Train/Val/Test generalization gap analysis for 3-class E3 & E4. |
-| `06_step1_cv_and_learning_curves.ipynb` | **v1 Step 1:** Leak-free 5-fold CV, learning curves, and dropped vs. merged 3-class retention. |
-| `07_step2_tfidf_and_domain_features.ipynb` | **v1 Step 2:** Split Word TF-IDF, raw `char_wb (3,5)`, and 21 domain/`sample_io` features. |
-| `08_step3_dense_embeddings_and_hybrid.ipynb` | **v1 Step 3:** Head+Tail `BAAI/bge-base-en-v1.5` embedding extraction and sparse+dense fusion. |
-| `09_step4_medium_collapse_and_ordinal.ipynb` | **v1 Step 4:** Class-weight audit, Frank & Hall 3-class ordinal modeling, and inner-CV threshold tuning. |
-| `10_step5_lightgbm_and_ensembling.ipynb` | **v1 Step 5:** Regularized LightGBM (889-d tree matrix) and nested-CV Linear+GBDT ensembling. |
-| `11_step6_shortcut_check_and_final_test.ipynb` | **v1 Step 6:** Website shortcut audit, full-train refit (`42.24 MB` bundle), and one-time 3-class test evaluation. |
-| `12_v2_step1_lock_cv_harness.ipynb` | **v2 Step 1:** Lock CV folds and log 3-class Row-0 baselines to `v2_experiment_tracker.csv`. |
-| `12_step7_v2_finetune_ordinal_transformer.ipynb` | **v2 Step 7 (WIP):** Markdown-proxy audit and `ModernBERT-base` 3-class ordinal fine-tuning + 3-way meta-ensemble. |
+| `05_tfidf_svm.ipynb` | **E4 (3-Class Balanced):** Balanced 3-class Linear SVM baseline. |
+| `06_performance_analysis.ipynb` | **E5:** Combined Train/Val/Test generalization gap analysis for 3-class E3 & E4. |
+| `07_cv_and_learning_curves.ipynb` | **v1 Step 1:** Leak-free 5-fold CV, learning curves, and dropped vs. merged 3-class retention. |
+| `08_tfidf_and_domain_features.ipynb` | **v1 Step 2:** Split Word TF-IDF, raw `char_wb (3,5)`, and 21 domain/`sample_io` features. |
+| `09_dense_embeddings_and_hybrid.ipynb` | **v1 Step 3:** Head+Tail `BAAI/bge-base-en-v1.5` embedding extraction and sparse+dense fusion. |
+| `10_ordinal_classification.ipynb` | **v1 Step 4:** Class-weight audit, Frank & Hall 3-class ordinal modeling, and inner-CV threshold tuning. |
+| `11_lightgbm_and_ensembling.ipynb` | **v1 Step 5:** Regularized LightGBM (889-d tree matrix) and nested-CV Linear+GBDT ensembling. |
+| `12_shortcut_check_and_final_test.ipynb` | **v1 Step 6:** Website shortcut audit, full-train refit (`42.24 MB` bundle), and one-time 3-class test evaluation. |
+| `13_v2_cv_setup.ipynb` | **v2 Step 1:** Lock CV folds and log 3-class Row-0 baselines to `v2_experiment_tracker.csv`. |
+| `14_v2_transformer_finetuning.ipynb` | **v2 Step 7 (WIP):** Markdown-proxy audit and `ModernBERT-base` 3-class ordinal fine-tuning + 3-way meta-ensemble. |
 
 ### Reports, Results, and Artifacts
 
@@ -200,12 +200,12 @@ uvicorn backend.main:app --reload --host 127.0.0.1 --port 8000
 - Health check: `http://localhost:8000/health`
 - Interactive API docs: `http://localhost:8000/docs`
 
-### 2. Start the Frontend (`src/`)
+### 2. Start the Frontend (`frontend/`)
 
-Open a second terminal, navigate into `src/`, install dependencies, and start the Vite dev server:
+Open a second terminal, navigate into `frontend/`, install dependencies, and start the Vite dev server:
 
 ```bash
-cd src
+cd frontend
 npm install
 npm run dev
 ```

@@ -5,14 +5,14 @@ Supports all candidate model families explored in this repository:
 - ``lr_ordinal``: Frank & Hall 2-Threshold Ordinal Logistic Regression
 - ``svm_ordinal``: Calibrated 2-Threshold Ordinal LinearSVC
 - ``lgb_ordinal``: Regularized Extra-Trees 2-Threshold Ordinal LightGBM
-- ``mlp_ordinal``: PyTorch 2-Threshold Ordinal MLP (Apple Silicon MPS with CPU fallback)
+- ``mlp_ordinal``: TensorFlow/Keras 2-Threshold Ordinal MLP (GPU when available, CPU fallback)
 """
 
 from __future__ import annotations
 
-import copy
 import inspect
 import json
+import os
 from typing import Any
 
 import numpy as np
@@ -32,7 +32,7 @@ from components.config import (
     V2_STAGE3_TEST_JSON,
     V2_TRACKER_CSV,
     ensure_repo_on_path,
-    get_torch_device,
+    get_tf_device,
 )
 
 ensure_repo_on_path()
@@ -98,12 +98,12 @@ class OrdinalTwoThresholdClassifier(BaseEstimator, ClassifierMixin):
 
 
 # ---------------------------------------------------------------------------
-# 2. Compact PyTorch 2-Threshold Ordinal MLP (Apple Silicon MPS / CPU fallback)
+# 2. Compact TensorFlow/Keras 2-Threshold Ordinal MLP (GPU / CPU fallback)
 # ---------------------------------------------------------------------------
-class PyTorchOrdinalMLPClassifier:
+class TensorFlowOrdinalMLPClassifier:
     """Regularized 2-threshold ordinal MLP matching the repo's LayerNorm + SiLU design.
 
-    Runs on Apple Silicon ``mps`` when available and automatically falls back to ``cpu``.
+    Built with TensorFlow/Keras (runs on GPU when available and falls back to CPU).
     Uses an internal 15% stratified validation split strictly inside ``fit()`` for
     early stopping so outer CV folds remain 100% leak-free.
     """
@@ -136,35 +136,38 @@ class PyTorchOrdinalMLPClassifier:
         self.t1 = t1
         self.t2 = t2
         self.random_state = random_state
-        self.device_name = device or get_torch_device()
+        self.device_name = device.upper() if device else get_tf_device()
         self.net_: Any = None
         self.best_epoch_: int = 0
 
     def _build_net(self, input_dim: int) -> Any:
-        import torch.nn as nn
+        os.environ.setdefault("TF_CPP_MIN_LOG_LEVEL", "2")
+        import tensorflow as tf
 
         h1, h2 = self.hidden_dims
-        return nn.Sequential(
-            nn.Dropout(self.in_dropout),
-            nn.Linear(input_dim, h1),
-            nn.LayerNorm(h1),
-            nn.SiLU(),
-            nn.Dropout(self.dropout),
-            nn.Linear(h1, h2),
-            nn.LayerNorm(h2),
-            nn.SiLU(),
-            nn.Dropout(self.dropout),
-            nn.Linear(h2, 2),
+        return tf.keras.Sequential(
+            [
+                tf.keras.layers.Input(shape=(input_dim,), dtype="float32"),
+                tf.keras.layers.Dropout(self.in_dropout),
+                tf.keras.layers.Dense(h1),
+                tf.keras.layers.LayerNormalization(epsilon=1e-5),
+                tf.keras.layers.Activation("silu"),
+                tf.keras.layers.Dropout(self.dropout),
+                tf.keras.layers.Dense(h2),
+                tf.keras.layers.LayerNormalization(epsilon=1e-5),
+                tf.keras.layers.Activation("silu"),
+                tf.keras.layers.Dropout(self.dropout),
+                tf.keras.layers.Dense(2),
+            ],
+            name="tf_ordinal_mlp",
         )
 
-    def fit(self, X: np.ndarray, y: np.ndarray) -> "PyTorchOrdinalMLPClassifier":
-        import torch
-        import torch.nn as nn
-        from torch.utils.data import DataLoader, TensorDataset
+    def fit(self, X: np.ndarray, y: np.ndarray) -> "TensorFlowOrdinalMLPClassifier":
+        os.environ.setdefault("TF_CPP_MIN_LOG_LEVEL", "2")
+        import tensorflow as tf
 
-        torch.manual_seed(self.random_state)
+        tf.keras.utils.set_random_seed(self.random_state)
         np.random.seed(self.random_state)
-        device = torch.device(self.device_name)
 
         X_f = np.asarray(X, dtype=np.float32)
         y_arr = np.asarray(y, dtype=int)
@@ -173,67 +176,68 @@ class PyTorchOrdinalMLPClassifier:
         splitter = StratifiedShuffleSplit(n_splits=1, test_size=0.15, random_state=self.random_state)
         tr_sub, es_sub = next(splitter.split(np.zeros(len(y_arr)), y_arr))
 
-        y_tr_smooth = y_ord[tr_sub] * (1.0 - self.label_smoothing) + 0.5 * self.label_smoothing
-        train_ds = TensorDataset(
-            torch.from_numpy(X_f[tr_sub]),
-            torch.from_numpy(y_tr_smooth.astype(np.float32)),
+        y_tr_smooth = (y_ord[tr_sub] * (1.0 - self.label_smoothing) + 0.5 * self.label_smoothing).astype(np.float32)
+
+        net = self._build_net(X_f.shape[1])
+        net.compile(
+            optimizer=tf.keras.optimizers.AdamW(learning_rate=self.lr, weight_decay=self.weight_decay),
+            loss=tf.keras.losses.BinaryCrossentropy(from_logits=True),
         )
-        train_loader = DataLoader(train_ds, batch_size=self.batch_size, shuffle=True)
+        early_stop = tf.keras.callbacks.EarlyStopping(
+            monitor="val_loss",
+            mode="min",
+            min_delta=1e-4,
+            patience=self.patience,
+            restore_best_weights=True,
+        )
 
-        X_es = torch.from_numpy(X_f[es_sub]).to(device)
-        y_es = torch.from_numpy(y_ord[es_sub]).to(device)
+        tf_dev = "/CPU:0" if self.device_name == "CPU" else None
+        if tf_dev is not None:
+            with tf.device(tf_dev):
+                history = net.fit(
+                    X_f[tr_sub],
+                    y_tr_smooth,
+                    validation_data=(X_f[es_sub], y_ord[es_sub]),
+                    batch_size=self.batch_size,
+                    epochs=self.max_epochs,
+                    shuffle=True,
+                    callbacks=[early_stop],
+                    verbose=0,
+                )
+        else:
+            history = net.fit(
+                X_f[tr_sub],
+                y_tr_smooth,
+                validation_data=(X_f[es_sub], y_ord[es_sub]),
+                batch_size=self.batch_size,
+                epochs=self.max_epochs,
+                shuffle=True,
+                callbacks=[early_stop],
+                verbose=0,
+            )
 
-        net = self._build_net(X_f.shape[1]).to(device)
-        optimizer = torch.optim.AdamW(net.parameters(), lr=self.lr, weight_decay=self.weight_decay)
-        loss_fn = nn.BCEWithLogitsLoss()
-
-        best_loss = float("inf")
-        best_state = copy.deepcopy(net.state_dict())
-        wait = 0
-        self.best_epoch_ = 1
-
-        for epoch in range(1, self.max_epochs + 1):
-            net.train()
-            for xb, yb in train_loader:
-                xb = xb.to(device)
-                yb = yb.to(device)
-                optimizer.zero_grad()
-                loss = loss_fn(net(xb), yb)
-                loss.backward()
-                optimizer.step()
-
-            net.eval()
-            with torch.no_grad():
-                val_loss = float(loss_fn(net(X_es), y_es).item())
-            if val_loss < best_loss - 1e-4:
-                best_loss = val_loss
-                best_state = copy.deepcopy(net.state_dict())
-                self.best_epoch_ = epoch
-                wait = 0
-            else:
-                wait += 1
-                if wait >= self.patience:
-                    break
-
-        net.load_state_dict(best_state)
-        net.eval()
+        val_losses = history.history.get("val_loss", [])
+        self.best_epoch_ = int(np.argmin(val_losses)) + 1 if val_losses else 1
         self.net_ = net
         return self
 
     def predict_cumulative(self, X: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
-        import torch
+        os.environ.setdefault("TF_CPP_MIN_LOG_LEVEL", "2")
+        import tensorflow as tf
 
         if self.net_ is None:
-            raise RuntimeError("PyTorchOrdinalMLPClassifier must be fit before calling predict.")
-        device = torch.device(self.device_name)
+            raise RuntimeError("TensorFlowOrdinalMLPClassifier must be fit before calling predict.")
         X_f = np.asarray(X, dtype=np.float32)
         chunks: list[np.ndarray] = []
-        self.net_.eval()
-        with torch.no_grad():
-            for i in range(0, len(X_f), 1024):
-                xb = torch.from_numpy(X_f[i : i + 1024]).to(device)
-                probs = torch.sigmoid(self.net_(xb)).cpu().numpy()
-                chunks.append(probs)
+        tf_dev = "/CPU:0" if self.device_name == "CPU" else None
+        for i in range(0, len(X_f), 1024):
+            xb = tf.convert_to_tensor(X_f[i : i + 1024], dtype=tf.float32)
+            if tf_dev is not None:
+                with tf.device(tf_dev):
+                    logits = self.net_(xb, training=False)
+            else:
+                logits = self.net_(xb, training=False)
+            chunks.append(tf.nn.sigmoid(logits).numpy())
         out = np.vstack(chunks)
         return enforce_ordinal_monotonicity(out[:, 0], out[:, 1])
 
@@ -337,7 +341,7 @@ def create_model(
         return OrdinalTwoThresholdClassifier(lgb.LGBMClassifier(**params))
 
     if model_name == "mlp_ordinal":
-        return PyTorchOrdinalMLPClassifier(random_state=random_state, device=device, **overrides)
+        return TensorFlowOrdinalMLPClassifier(random_state=random_state, device=device, **overrides)
 
     raise ValueError(f"Unknown model_name={model_name!r}. Supported: {SUPPORTED_MODELS}")
 
@@ -468,4 +472,4 @@ if __name__ == "__main__":
     comp = get_curated_model_comparison()
     print("=== Verified 5-Fold CV Candidate Comparison (v2_experiment_tracker.csv) ===")
     print(comp.to_string(index=False))
-    print("\nDetected PyTorch device:", get_torch_device())
+    print("\nDetected TensorFlow device:", get_tf_device())

@@ -5,7 +5,7 @@ This report explains our Year 4 Machine Learning final project in plain English,
 
 In **Steps 05 & 06**, we compare our **two final models** head-to-head using clear names that show the core linear model inside each ensemble:
 - **Logistic Regression Ensemble (LR + LightGBM)** (`v2_base_ensemble_ordinal`) — 70% Ordinal Logistic Regression + 30% Ordinal LightGBM
-- **Linear SVM Ensemble (Linear SVM + MLP)** (`v2_opt2_gte15b_ens_simplex`) — ~30% Calibrated Ordinal LinearSVC + ~70% 3-Seed PyTorch MLP
+- **Linear SVM Ensemble (Linear SVM + MLP)** (`v2_opt2_gte15b_ens_simplex`) — ~28% Calibrated Ordinal LinearSVC + ~72% 3-Seed TensorFlow/Keras MLP
 
 ---
 
@@ -238,20 +238,20 @@ Think of putting our two finalists — a fast **Logistic Regression** team and a
 ### 3. What we actually did in this repo
 - Compared our two best 2-threshold ordinal ensembles (`p1 = P(y >= 1)` for *at least Medium* and `p2 = P(y >= 2)` for *Hard*) strictly on the locked 5-fold CV split (`results/v2_experiment_tracker.csv`):
   1. **Logistic Regression Ensemble (LR + LightGBM)** (`v2_base_ensemble_ordinal`) — **70% Ordinal Logistic Regression + 30% Ordinal LightGBM** using Word+Char TF-IDF, 21 numeric features, and 1 dense encoder (`BAAI/bge-base-en-v1.5`), with locked ordinal cutoffs `(0.58, 0.42)`.
-  2. **Linear SVM Ensemble (Linear SVM + MLP)** (`v2_opt2_gte15b_ens_simplex`) — Platt-calibrated non-negative blend combining **~30% Calibrated Ordinal LinearSVC + ~70% 3-Seed PyTorch MLP** using pruned clean TF-IDF, 40 domain features, and all 3 dense encoders (`BGE-base`, `Qwen3-0.6B`, `gte-Qwen2-1.5B`), with locked ordinal cutoffs `(0.48, 0.50)`.
+  2. **Linear SVM Ensemble (Linear SVM + MLP)** (`v2_opt2_gte15b_ens_simplex`) — Platt-calibrated non-negative blend combining **~28% Calibrated Ordinal LinearSVC + ~72% 3-Seed TensorFlow/Keras MLP** using pruned clean TF-IDF, 40 domain features, and all 3 dense encoders (`BGE-base`, `Qwen3-0.6B`, `gte-Qwen2-1.5B`), with locked ordinal cutoffs `(0.50, 0.48)`.
 - Selected the winner strictly on **5-fold CV Macro F1, Medium F1, QWK, Severe ±2 Error Rate, and Train–Val Gap** — never on `taco_test.csv`.
 
 ### 4. Visual walkthrough
 ![STEP 05: Model Selection](../assets/fig_05_model_selection.png)
 
-- **Left chart (Core Quality Metrics on 5-Fold CV):** **Linear SVM Ensemble (Linear SVM + MLP)** beats **Logistic Regression Ensemble (LR + LightGBM)** on every single quality metric — lifting **CV Macro F1** from `0.6739 → 0.6940` (**`+2.01 pp`**), **Medium F1** from `0.5538 → 0.5809` (**`+2.71 pp`**), and **QWK** from `0.6893 → 0.7201` (**`+3.08 pp`**).
-- **Right chart (Error & Overfitting Control — Lower is Better):** **Linear SVM Ensemble (Linear SVM + MLP)** cuts **Severe Easy↔Hard (±2) errors by 35.5%** (`2.79% → 1.80%`) and **cuts the Train–Val overfitting gap in half** (`20.29 pp → 10.05 pp`).
+- **Left chart (Core Quality Metrics on 5-Fold CV):** **Linear SVM Ensemble (Linear SVM + MLP)** beats **Logistic Regression Ensemble (LR + LightGBM)** on every single quality metric — lifting **CV Macro F1** from `0.6739 → 0.6912` (**`+1.73 pp`**), **Medium F1** from `0.5538 → 0.5766` (**`+2.28 pp`**), and **QWK** from `0.6893 → 0.7168` (**`+2.75 pp`**).
+- **Right chart (Error & Overfitting Control — Lower is Better):** **Linear SVM Ensemble (Linear SVM + MLP)** cuts **Severe Easy↔Hard (±2) errors by 32.6%** (`2.79% → 1.88%`) and **cuts the Train–Val overfitting gap by more than half** (`20.29 pp → 8.92 pp`).
 
 ### 5. Real numbers from our data (Strictly 5-Fold CV — `results/v2_experiment_tracker.csv`)
 
 | Model (5-Fold CV Only) | Core Linear Model | Val Macro F1 | ± Std | Medium F1 | QWK | Severe ±2 Err | Train–Val Gap |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| **Linear SVM Ensemble (Linear SVM + MLP)** | **Linear SVM** | **0.6940** | 0.0072 | **0.5809** | **0.7201** | **1.80%** | **0.1005** |
+| **Linear SVM Ensemble (Linear SVM + MLP)** | **Linear SVM** | **0.6912** | 0.0108 | **0.5766** | **0.7168** | **1.88%** | **0.0892** |
 | Logistic Regression Ensemble (LR + LightGBM) | Logistic Regression | 0.6739 | 0.0047 | 0.5538 | 0.6893 | 2.79% | 0.2029 |
 
 ### 6. One common mistake we avoided
@@ -281,30 +281,52 @@ Think of grading all 5 mock exams honestly for both finalists, inspecting exactl
 ### 3. What we actually did in this repo
 - Loaded and audited the verified 5-fold OOF predictions from disk for both final models on the exact same `23,189` rows:
   - **Logistic Regression Ensemble (LR + LightGBM)** (`results/v2_oof/v2_base_ensemble_ordinal_cumul_oof.npy`, locked cutoffs `t1 = 0.58`, `t2 = 0.42`)
-  - **Linear SVM Ensemble (Linear SVM + MLP)** (`results/v2_oof/v2_opt2_gte15b_ens_simplex_cumul_oof.npy`, locked cutoffs `t1 = 0.48`, `t2 = 0.50`)
+  - **Linear SVM Ensemble (Linear SVM + MLP)** (`results/v2_oof/v2_opt2_gte15b_ens_simplex_cumul_oof.npy`, locked cutoffs `t1 = 0.50`, `t2 = 0.48`)
 - Verified both models against their separate **historical read-only held-out test benchmarks** (`N = 2,494`, never used for tuning): `results/step6_final_test_results.json` and `results/v2_opt2_final_test_results.json`.
 - Also included a live **`FAST_DEMO = True`** 5-fold CV run inside the walkthrough notebook (`run_leakfree_cv_experiment`) so anyone can verify our leak-free training loop end-to-end in ~12 seconds on a laptop.
 
 ### 4. Visual walkthrough
 ![STEP 06: Model Training](../assets/fig_06_model_training.png)
 
-- **Left (Linear SVM Ensemble — 5-Fold OOF Confusion Matrix):** Strong diagonal recall (`74.5%` Easy, `60.4%` Medium, `72.9%` Hard). Almost every mistake lands on an **adjacent** tier, while extreme corner ±2 errors are tiny (`221` Easy→Hard and `174` Hard→Easy out of `23,189`, just **`1.70%`** at locked cutoffs).
-- **Middle (Per-Class F1 — LR vs. Linear SVM):** **Linear SVM Ensemble (Linear SVM + MLP)** outperforms **Logistic Regression Ensemble (LR + LightGBM)** on **all three classes**: Easy (`0.759 → 0.778`), Medium (`0.552 → 0.588`, **`+3.6 pp`**), and Hard (`0.712 → 0.721`).
-- **Right (Generalization Control — Train vs. Val Gap):** **Logistic Regression Ensemble (LR + LightGBM)** has a wider `0.203` gap (`0.877` Train vs. `0.674` Val), whereas **Linear SVM Ensemble (Linear SVM + MLP)** cuts the overfitting gap in half to **`0.101`** (`0.795` Train vs. `0.694` Val) while scoring `+2.01 pp` higher on validation.
+- **Left (Linear SVM Ensemble — 5-Fold OOF Confusion Matrix):** Strong diagonal recall (`75.5%` Easy, `57.3%` Medium, `74.7%` Hard). Almost every mistake lands on an **adjacent** tier, while extreme corner ±2 errors are tiny (`245` Easy→Hard and `194` Hard→Easy out of `23,189`, just **`1.89%`** at locked cutoffs).
+- **Middle (Per-Class F1 — LR vs. Linear SVM):** **Linear SVM Ensemble (Linear SVM + MLP)** outperforms **Logistic Regression Ensemble (LR + LightGBM)** on **all three classes**: Easy (`0.759 → 0.779`), Medium (`0.552 → 0.576`, **`+2.4 pp`**), and Hard (`0.712 → 0.723`).
+- **Right (Generalization Control — Train vs. Val Gap):** **Logistic Regression Ensemble (LR + LightGBM)** has a wider `0.203` gap (`0.877` Train vs. `0.674` Val), whereas **Linear SVM Ensemble (Linear SVM + MLP)** cuts the overfitting gap by more than half to **`0.089`** (`0.780` Train vs. `0.691` Val) while scoring `+1.73 pp` higher on validation.
+
+![STEP 06: Logistic Regression Ensemble Confusion Matrix](../assets/fig_06b_lr_confusion_matrix.png)
+
+- **Logistic Regression Ensemble — 5-Fold OOF Confusion Matrix (Same Style):** Achieves solid Easy (`74.8%`) and Hard (`74.8%`) recall, but loses ground on Medium (`53.2%` vs. `57.3%` for Linear SVM Ensemble) and makes **`671` severe ±2 errors** (`378` Easy→Hard + `293` Hard→Easy = **`2.89%`**, compared to `439` / **`1.89%`** for Linear SVM Ensemble).
+
+![STEP 06: One-Time Held-Out Test Comparison](../assets/fig_06c_heldout_test_comparison.png)
+
+- **Held-Out Test Comparison (`taco_test.csv`, `N = 2,494`, Read-Only One-Time Benchmark):** Side-by-side held-out test confusion matrices and headline metrics show **Linear SVM Ensemble (Linear SVM + TensorFlow MLP)** outperforming **Logistic Regression Ensemble (LR + LightGBM)** on **Test Acc** (`0.6636 → 0.6676`), **Test Macro F1** (`0.6616 → 0.6716`), **Medium F1** (`0.5730 → 0.5852`, Medium recall `52.4% → 56.0%`), and **QWK** (`0.6577 → 0.6766`), while cutting severe Easy↔Hard (±2) mistakes by **39.7%** (`58 → 35` problems, `2.33% → 1.40%`).
 
 ### 5. Real numbers from our data
+
+#### Unified 5-Model Train / Val / Test Comparison (`N = 23,189` Train / 5-Fold CV / `N = 2,494` Held-Out Test)
+
+| Model | Train Acc. | Val. Acc. | Test Acc. | Macro-F1 | Gap (Tr, Te) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| **Logistic Regression** *(Hybrid Ordinal LR)* | 0.7843 | 0.6701 | 0.6492 | 0.6481 | 0.1352 |
+| **LightGBM** *(Standalone Ordinal LightGBM)* | 0.9838 | 0.6547 | 0.6447 | 0.6467 | 0.3390 |
+| **Linear SVM** *(Calibrated Ordinal LinearSVC)* | 0.7588 | 0.6776 | 0.6608 | 0.6614 | 0.0980 |
+| **Logistic Regression Ensemble** *(LR + LightGBM)* | 0.8584 | 0.6746 | 0.6636 | 0.6616 | 0.1948 |
+| **Linear SVM Ensemble** *(LinearSVC + 3-Seed TensorFlow MLP)* | **0.7648** | **0.6876** | **0.6676** | **0.6716** | **0.0972** |
+
+*\*All five models above are evaluated on the exact same `23,189`-row training set, 5-fold CV (`Val. Acc.`), and one-time held-out `taco_test.csv` (`N = 2,494`). `Macro-F1` reports held-out Test Macro-F1 and `Gap (Tr, Te)` reports `Train Acc. − Test Acc.` (lower indicates less overfitting). For reference, the earlier 12k TF-IDF baselines scored: `e3` Logistic Regression (`0.8177 / 0.6460 / 0.6107 / 0.6018 / 0.2071`) and `e4` Linear SVM (`0.8083 / 0.6493 / 0.6195 / 0.6088 / 0.1888`).*
+
+#### Detailed Final Ensemble Diagnostics (5-Fold CV & Held-Out Test)
 
 | Model & Evaluation Scope | Core Linear Model | Train Macro F1 | Eval Macro F1 | Easy F1 | Medium F1 | Hard F1 | QWK | Severe ±2 Err | Gap |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | **Logistic Regression Ensemble (LR + LightGBM)** — *5-Fold CV* | Logistic Regression | 0.8768 | 0.6739 | 0.7588† | 0.5538 | 0.7122† | 0.6893 | 2.79% | 0.2029 |
-| **Linear SVM Ensemble (Linear SVM + MLP)** — *5-Fold CV* | **Linear SVM** | 0.7945 | **0.6940** | **0.7782**† | **0.5809** | **0.7208**† | **0.7201** | **1.80%** | **0.1005** |
+| **Linear SVM Ensemble (Linear SVM + MLP)** — *5-Fold CV* | **Linear SVM** | 0.7804 | **0.6912** | **0.7794**† | **0.5766** | **0.7234**† | **0.7168** | **1.88%** | **0.0892** |
 | *Logistic Regression Ensemble (LR + LightGBM) — Historical Test (`N = 2,494`)* | *Logistic Regression* | *(CV 0.6739)* | *0.6616* | *0.6735* | *0.5730* | *0.7382* | *0.6577* | *2.33%* | *0.0124‡* |
-| *Linear SVM Ensemble (Linear SVM + MLP) — Historical Test (`N = 2,494`)* | ***Linear SVM*** | *(CV 0.6940)* | ***0.6687*** | ***0.7019*** | ***0.5898*** | *0.7144* | ***0.6705*** | ***1.24%*** | *0.0253‡* |
+| *Linear SVM Ensemble (Linear SVM + MLP) — Historical Test (`N = 2,494`)* | ***Linear SVM*** | *(CV 0.6912)* | ***0.6716*** | ***0.7014*** | ***0.5852*** | *0.7281* | ***0.6766*** | ***1.40%*** | *0.0197‡* |
 
-*†Per-class Easy/Hard F1 computed on pooled 5-fold OOF at each model's locked cutoffs: `(0.58, 0.42)` for Logistic Regression Ensemble (pooled Macro F1 = `0.6744`, Medium F1 = `0.5523`, Severe ±2 Err = `2.89%`) and `(0.48, 0.50)` for Linear SVM Ensemble (pooled Macro F1 = `0.6957`, Medium F1 = `0.5879`, Severe ±2 Err = `1.70%`). ‡CV-to-Test Macro F1 gap.*
+*†Per-class Easy/Hard F1 computed on pooled 5-fold OOF at each model's locked cutoffs: `(0.58, 0.42)` for Logistic Regression Ensemble (pooled Macro F1 = `0.6744`, Medium F1 = `0.5523`, Severe ±2 Err = `2.89%`) and `(0.50, 0.48)` for Linear SVM Ensemble (pooled Macro F1 = `0.6929`, Medium F1 = `0.5758`, Severe ±2 Err = `1.89%`). ‡CV-to-Test Macro F1 gap.*
 
 ### 6. One common mistake we avoided
-**Overfitting to training data and tuning decision cutoffs on the validation fold.** Tuning `(t1, t2)` on the outer validation fold inflates CV scores artificially. By tuning cutoffs strictly inside inner training splits and controlling model regularization, our winning **Linear SVM Ensemble (Linear SVM + MLP)** halves the Train–Val gap compared to the **Logistic Regression Ensemble (LR + LightGBM)** (`0.2029 → 0.1005`) and generalizes cleanly to the historical held-out test set (`0.6687` Macro F1, `1.24%` severe ±2 errors).
+**Overfitting to training data and tuning decision cutoffs on the validation fold.** Tuning `(t1, t2)` on the outer validation fold inflates CV scores artificially. By tuning cutoffs strictly inside inner training splits and controlling model regularization, our winning **Linear SVM Ensemble (Linear SVM + MLP)** more than halves the Train–Val gap compared to the **Logistic Regression Ensemble (LR + LightGBM)** (`0.2029 → 0.0892`) and generalizes cleanly to the historical held-out test set (`0.6716` Macro F1, `1.40%` severe ±2 errors).
 
 ### 7. Usable component
 File: `final-ml/components/step06_model_training.py`
@@ -346,5 +368,5 @@ Use one short sentence per step while pointing at the 6-step pipeline diagram:
 - **STEP 02 — Data Preprocessing (9s):** *"We dropped 42 short/conflicting/duplicate records, handled `1,647` empty sample I/Os cleanly, and stripped website headers, backticks, and LaTeX noise across `61.7%` of rows while keeping math constraints intact."*
 - **STEP 03 — Feature Engineering (10s):** *"We combined three complementary signals: `40` explicit algorithmic & constraint features, `18,744` pruned Word+Char TF-IDF features fit inside train folds, and `3,328`-d embeddings from three frozen language encoders."*
 - **STEP 04 — Dataset Splitting (8s):** *"Every experiment runs on the exact same locked 5-fold Stratified CV split (`v2_cv_folds.npy`) with verified zero fold overlap and zero overlap against `taco_test.csv`."*
-- **STEP 05 — Model Selection (10s):** *"Comparing our two final 2-threshold ordinal models on 5-fold CV showed **Linear SVM Ensemble (Linear SVM + MLP)** beats **Logistic Regression Ensemble (LR + LightGBM)** on every metric (`0.6940` vs. `0.6739` Macro F1, `0.7201` vs. `0.6893` QWK)."*
-- **STEP 06 — Model Training (10s):** *"Our winning **Linear SVM Ensemble (Linear SVM + MLP)** improves all three classes, cuts severe Easy↔Hard errors from `2.79%` down to `1.80%`, halves the Train–Val overfitting gap (`0.203 → 0.101`), and reached `0.6687` Macro F1 (`1.24%` severe errors) vs. `0.6616` (`2.33%`) on the historical held-out test set."*
+- **STEP 05 — Model Selection (10s):** *"Comparing our two final 2-threshold ordinal models on 5-fold CV showed **Linear SVM Ensemble (Linear SVM + MLP)** beats **Logistic Regression Ensemble (LR + LightGBM)** on every metric (`0.6912` vs. `0.6739` Macro F1, `0.7168` vs. `0.6893` QWK)."*
+- **STEP 06 — Model Training (10s):** *"Our winning **Linear SVM Ensemble (Linear SVM + MLP)** improves all three classes, cuts severe Easy↔Hard errors from `2.79%` down to `1.88%`, more than halves the Train–Val overfitting gap (`0.203 → 0.089`), and reached `0.6716` Macro F1 (`1.40%` severe errors) vs. `0.6616` (`2.33%`) on the historical held-out test set."*

@@ -460,8 +460,9 @@ class FinalModelService:
                     "Alibaba-NLP/gte-Qwen2-1.5B-instruct",
                 ],
                 "live_encoders_cached_locally": bge_cached and qwen_cached and gte_cached,
-                "cv_macro_f1": 0.6940,
-                "test_macro_f1": 0.6687,
+                "cv_macro_f1": 0.6912,
+                "test_macro_f1": 0.6716,
+                "mlp_framework": self.svm_predictor.config.get("mlp_framework", "tensorflow"),
                 "device": str(self.svm_predictor.device),
             }
         return details
