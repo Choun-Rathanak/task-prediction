@@ -12,7 +12,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-from components.config import (
+from src.pipeline_6step.config import (
     CLASS_NAMES,
     ID_TO_CLASS_NAME,
     RAW_TO_3CLASS,

@@ -13,7 +13,7 @@ from typing import Any
 
 import pandas as pd
 
-from components.config import (
+from src.pipeline_6step.config import (
     EXPECTED_TRAIN_ROWS,
     TACO_COMBINED_CSV,
     V2_MARKDOWN_AUDIT_JSON,
@@ -222,7 +222,7 @@ def validate_preprocessed_frame(df: pd.DataFrame) -> dict[str, bool | int]:
 
 
 if __name__ == "__main__":
-    from components.step01_data_collection import load_training_dataset
+    from src.pipeline_6step.step01_data_collection import load_training_dataset
 
     df_tr, _ = load_training_dataset(load_bge=False, extract_numeric=False)
     df_prep = preprocess_training_frame(df_tr, use_cached_clean=True)

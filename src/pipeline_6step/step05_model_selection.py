@@ -24,7 +24,7 @@ from sklearn.metrics import confusion_matrix, precision_recall_fscore_support
 from sklearn.model_selection import StratifiedShuffleSplit
 from sklearn.svm import LinearSVC
 
-from components.config import (
+from src.pipeline_6step.config import (
     CLASS_LABELS,
     CLASS_NAMES,
     RANDOM_SEED,

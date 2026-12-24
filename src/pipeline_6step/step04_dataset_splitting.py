@@ -14,7 +14,7 @@ import numpy as np
 import pandas as pd
 from sklearn.model_selection import StratifiedShuffleSplit
 
-from components.config import (
+from src.pipeline_6step.config import (
     N_SPLITS,
     RANDOM_SEED,
     TACO_TEST_CSV,
@@ -128,7 +128,7 @@ def verify_zero_leakage(
 
 if __name__ == "__main__":
     import json
-    from components.step01_data_collection import load_training_dataset
+    from src.pipeline_6step.step01_data_collection import load_training_dataset
 
     df_tr, _ = load_training_dataset(load_bge=False, extract_numeric=False)
     folds, _, _ = load_locked_cv_splits(df_tr)

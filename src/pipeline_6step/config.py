@@ -1,8 +1,8 @@
 """Verified paths, constants, palette, and hardware helpers for the 6-step pipeline.
 
-All paths resolve dynamically relative to ``final-ml/`` inside the repository root,
+All paths resolve dynamically relative to ``src/pipeline_6step/`` inside the repository root,
 so every module works whether imported from a notebook or executed via
-``python -m components.<module>``.
+``python -m src.pipeline_6step.<module>``.
 """
 
 from __future__ import annotations
@@ -16,18 +16,17 @@ from typing import Any
 # Verified Directory & File Paths
 # ---------------------------------------------------------------------------
 COMPONENTS_DIR: Path = Path(__file__).resolve().parent
-FINAL_ML_DIR: Path = COMPONENTS_DIR.parent
-REPO_ROOT: Path = FINAL_ML_DIR.parent
+REPO_ROOT: Path = COMPONENTS_DIR.parent.parent
 
 DATA_PROCESSED_DIR: Path = REPO_ROOT / "data" / "processed"
 ARTIFACTS_DIR: Path = REPO_ROOT / "artifacts"
 RESULTS_DIR: Path = REPO_ROOT / "results"
 V2_OOF_DIR: Path = RESULTS_DIR / "v2_oof"
 
-ASSETS_DIR: Path = FINAL_ML_DIR / "assets"
-OUTPUTS_DIR: Path = FINAL_ML_DIR / "outputs"
-REPORTS_DIR: Path = FINAL_ML_DIR / "reports"
-NOTEBOOKS_DIR: Path = FINAL_ML_DIR / "notebooks"
+REPORTS_DIR: Path = REPO_ROOT / "reports"
+ASSETS_DIR: Path = REPORTS_DIR / "assets"
+OUTPUTS_DIR: Path = RESULTS_DIR
+NOTEBOOKS_DIR: Path = REPO_ROOT / "notebooks"
 
 # Key read-only repository artifacts
 TACO_COMBINED_CSV: Path = DATA_PROCESSED_DIR / "taco_clean_combined.csv"
@@ -180,7 +179,7 @@ def verify_environment() -> dict[str, Any]:
     """Return a quick snapshot of verified paths and compute device."""
     return {
         "repo_root": str(REPO_ROOT),
-        "final_ml_dir": str(FINAL_ML_DIR),
+        "components_dir": str(COMPONENTS_DIR),
         "taco_combined_exists": TACO_COMBINED_CSV.exists(),
         "taco_train_exists": TACO_TRAIN_CSV.exists(),
         "taco_test_exists": TACO_TEST_CSV.exists(),
