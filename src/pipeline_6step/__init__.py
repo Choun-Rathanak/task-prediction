@@ -1,6 +1,6 @@
 """Reusable 6-step ML pipeline components for 3-class task difficulty prediction."""
 
-from components.config import (
+from src.pipeline_6step.config import (
     ARTIFACTS_DIR,
     ASSETS_DIR,
     CLASS_LABELS,
@@ -8,7 +8,6 @@ from components.config import (
     DATA_PROCESSED_DIR,
     DIAGRAM_MAPPING,
     EXPECTED_TRAIN_ROWS,
-    FINAL_ML_DIR,
     ID_TO_CLASS_NAME,
     N_SPLITS,
     OUTPUTS_DIR,
@@ -28,7 +27,6 @@ __all__ = [
     "DATA_PROCESSED_DIR",
     "DIAGRAM_MAPPING",
     "EXPECTED_TRAIN_ROWS",
-    "FINAL_ML_DIR",
     "ID_TO_CLASS_NAME",
     "N_SPLITS",
     "OUTPUTS_DIR",

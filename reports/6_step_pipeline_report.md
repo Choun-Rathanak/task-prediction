@@ -1,7 +1,7 @@
 # 6-Step Machine Learning Pipeline Report
 ## Predicting Algorithmic Task Difficulty (`Easy`, `Medium`, `Hard`)
 
-This report explains our Year 4 Machine Learning final project in plain English, organized around our **6-step pipeline diagram**. Every table, number, and chart below comes directly from verified repository outputs (`outputs/pipeline_summary.json`) and our executed walkthrough notebook (`notebooks/6_step_pipeline_walkthrough.ipynb`).
+This report explains our Year 4 Machine Learning final project in plain English, organized around our **6-step pipeline diagram**. Every table, number, and chart below comes directly from verified repository outputs (`results/pipeline_summary.json`) and our executed walkthrough notebook (`notebooks/6_step_pipeline_walkthrough.ipynb`).
 
 In **Steps 05 & 06**, we compare our **two final models** head-to-head using clear names that show the core linear model inside each ensemble:
 - **Logistic Regression Ensemble (LR + LightGBM)** (`v2_base_ensemble_ordinal`) — 70% Ordinal Logistic Regression + 30% Ordinal LightGBM
@@ -17,14 +17,14 @@ Instead of inventing fake duration numbers, we keep every label, feature, model,
 
 | Step | Original Diagram Label | Diagram Description | What Our Repo Actually Does | Reusable Component |
 | --- | --- | --- | --- | --- |
-| **STEP 01** | **Data Collection** | Gather historical task completion records. | Load 29,029 combined competitive programming problems → **23,189 merged 3-class training rows** (`Easy=0`, `Medium=1`, `Hard=2`); keep `taco_test.csv` (`2,494` rows) strictly locked. | `final-ml/components/step01_data_collection.py` |
-| **STEP 02** | **Data Preprocessing** | Clean data and handle missing values. | Drop 42 noisy/conflicting/duplicate rows upstream, handle `1,647` empty `sample_io` (`[]`) safely, and strip website/Markdown/LaTeX shortcuts while preserving math constraints. | `final-ml/components/step02_data_preprocessing.py` |
-| **STEP 03** | **Feature Engineering** | Extract relevant task features. | Combine **40 domain & constraint features**, **`18,744` pruned Word+Char TF-IDF features** (fit strictly on train folds), and **3,328-d cached dense embeddings** (`BGE` + `Qwen3` + `gte-Qwen2-1.5B`). | `final-ml/components/step03_feature_engineering.py` |
-| **STEP 04** | **Dataset Splitting** | Divide data into training, validation, and testing sets. | Use the locked **5-fold Stratified CV** split (`artifacts/v2_cv_folds.npy`, `0` train/val overlap) and keep `taco_test.csv` (`2,494` rows, `0` description overlap) completely untouched during CV. | `final-ml/components/step04_dataset_splitting.py` |
-| **STEP 05** | **Model Selection** | Choose suitable regression algorithms. | Compare our two final 2-threshold ordinal ensembles strictly on 5-fold CV: **Logistic Regression Ensemble (LR + LightGBM)** vs. **Linear SVM Ensemble (Linear SVM + MLP)**. | `final-ml/components/step05_model_selection.py` |
-| **STEP 06** | **Model Training** | Train algorithms to learn task duration patterns. | Train leak-free 5-fold CV models to learn **algorithmic difficulty patterns**, tune ordinal cutoffs inside inner folds, and compare Macro F1, Medium F1, QWK, Severe ±2 Error, and Train–Val gap. | `final-ml/components/step06_model_training.py` |
+| **STEP 01** | **Data Collection** | Gather historical task completion records. | Load 29,029 combined competitive programming problems → **23,189 merged 3-class training rows** (`Easy=0`, `Medium=1`, `Hard=2`); keep `taco_test.csv` (`2,494` rows) strictly locked. | `src/pipeline_6step/step01_data_collection.py` |
+| **STEP 02** | **Data Preprocessing** | Clean data and handle missing values. | Drop 42 noisy/conflicting/duplicate rows upstream, handle `1,647` empty `sample_io` (`[]`) safely, and strip website/Markdown/LaTeX shortcuts while preserving math constraints. | `src/pipeline_6step/step02_data_preprocessing.py` |
+| **STEP 03** | **Feature Engineering** | Extract relevant task features. | Combine **40 domain & constraint features**, **`18,744` pruned Word+Char TF-IDF features** (fit strictly on train folds), and **3,328-d cached dense embeddings** (`BGE` + `Qwen3` + `gte-Qwen2-1.5B`). | `src/pipeline_6step/step03_feature_engineering.py` |
+| **STEP 04** | **Dataset Splitting** | Divide data into training, validation, and testing sets. | Use the locked **5-fold Stratified CV** split (`artifacts/v2_cv_folds.npy`, `0` train/val overlap) and keep `taco_test.csv` (`2,494` rows, `0` description overlap) completely untouched during CV. | `src/pipeline_6step/step04_dataset_splitting.py` |
+| **STEP 05** | **Model Selection** | Choose suitable regression algorithms. | Compare our two final 2-threshold ordinal ensembles strictly on 5-fold CV: **Logistic Regression Ensemble (LR + LightGBM)** vs. **Linear SVM Ensemble (Linear SVM + MLP)**. | `src/pipeline_6step/step05_model_selection.py` |
+| **STEP 06** | **Model Training** | Train algorithms to learn task duration patterns. | Train leak-free 5-fold CV models to learn **algorithmic difficulty patterns**, tune ordinal cutoffs inside inner folds, and compare Macro F1, Medium F1, QWK, Severe ±2 Error, and Train–Val gap. | `src/pipeline_6step/step06_model_training.py` |
 
-![6-Step Pipeline Overview](../assets/fig_00_6step_pipeline_overview.png)
+![6-Step Pipeline Overview](assets/fig_00_6step_pipeline_overview.png)
 
 ---
 
@@ -45,7 +45,7 @@ Think of gathering past exam questions with their official difficulty ratings in
 - Reconstructed the exact **`23,189`-row training dataset** via `src/v2_cv_harness.py` (`load_v2_training_data`), using `taco_train.csv` (`19,946` rows) plus 80% of the extra non-overlapping Easy problems outside `taco_preprocessed.csv` — **without ever opening `taco_test.csv` or `taco_val.csv`**.
 
 ### 4. Visual walkthrough
-![STEP 01: Data Collection](../assets/fig_01_data_collection.png)
+![STEP 01: Data Collection](assets/fig_01_data_collection.png)
 
 - **Left chart:** All three training classes are well balanced (`31.2%` Easy, `34.5%` Medium, `34.3%` Hard), avoiding severe class-imbalance skew.
 - **Right chart:** Problem descriptions grow noticeably longer as difficulty rises — median length climbs from **`171` words** (Easy) to **`192` words** (Medium) to **`259` words** (Hard).
@@ -64,10 +64,10 @@ Think of gathering past exam questions with their official difficulty ratings in
 **Throwing away data or peeking at the test set.** Earlier baselines (`e3`/`e4`) discarded `medium_hard` and `very_hard` and trained on only `12,000` rows, hurting generalization. Merging all 5 tiers into 3 classes nearly doubled training size to `23,189` while keeping `taco_test.csv` strictly untouched.
 
 ### 7. Usable component
-File: `final-ml/components/step01_data_collection.py`
+File: `src/pipeline_6step/step01_data_collection.py`
 
 ```python
-from components.step01_data_collection import load_training_dataset, audit_training_dataset
+from src.pipeline_6step.step01_data_collection import load_training_dataset, audit_training_dataset
 
 train_df, _ = load_training_dataset(load_bge=False, extract_numeric=True)
 audit = audit_training_dataset(train_df)
@@ -90,7 +90,7 @@ Think of erasing publisher watermarks and page headers from practice worksheets 
 - Parsed empty `sample_io` strings (`"[]"`, `1,647` rows) cleanly as `0` samples / `0.0` average lengths rather than crashing or creating `NaN`s.
 
 ### 4. Visual walkthrough
-![STEP 02: Data Preprocessing](../assets/fig_02_preprocessing.png)
+![STEP 02: Data Preprocessing](assets/fig_02_preprocessing.png)
 
 - **Top bar chart:** Shows how widespread website formatting shortcuts were in raw descriptions — especially platform section headers (`7,065` rows, `30.5%`), inline backticks (`1,670` rows, `7.2%`), and LaTeX commands (`1,542` rows, `6.7%`) — and confirms every one drops to **`0`** after cleaning.
 - **Bottom before/after card:** A real training example (**Row #166 — "Moamen and XOR", Medium**) showing LaTeX escape tokens (`\&`, `\oplus`) cleaned away while crucial mathematical expressions (`2^k`, `>=`, `a_1`) stay intact.
@@ -114,10 +114,10 @@ Think of erasing publisher watermarks and page headers from practice worksheets 
 **Letting models cheat on website formatting shortcuts (or over-cleaning away math).** Naive text cleaners strip punctuation and numbers (`10^5`, `<=`, `998244353`), which destroys key difficulty clues; conversely, leaving Markdown headers untouched lets models memorize which website hosts easier problems. Our stateless cleaner avoids both traps and leaks zero dataset statistics.
 
 ### 7. Usable component
-File: `final-ml/components/step02_data_preprocessing.py`
+File: `src/pipeline_6step/step02_data_preprocessing.py`
 
 ```python
-from components.step02_data_preprocessing import preprocess_training_frame, validate_preprocessed_frame
+from src.pipeline_6step.step02_data_preprocessing import preprocess_training_frame, validate_preprocessed_frame
 
 prep_df = preprocess_training_frame(train_df, use_cached_clean=True)
 check = validate_preprocessed_frame(prep_df)
@@ -143,7 +143,7 @@ Think of estimating how hard a recipe is from three clues together: counting ing
   - `Alibaba-NLP/gte-Qwen2-1.5B-instruct` (`1,536`-d, instruction-prompted, 1,024-token context)
 
 ### 4. Visual walkthrough
-![STEP 03: Feature Engineering](../assets/fig_03_feature_engineering.png)
+![STEP 03: Feature Engineering](assets/fig_03_feature_engineering.png)
 
 - **Left panel:** Summarizes the three feature families side-by-side (`40` domain features, `18,744` pruned TF-IDF features, `3,328`-d multi-encoder embeddings) and shows how every fitted transformation stays inside training folds.
 - **Right panel:** Ranks the **top 10 numeric domain features** by Spearman rank correlation (`ρ`) with ordered difficulty (`Easy=0 → Medium=1 → Hard=2`). Longer descriptions (`+0.256`), graph/tree terms (`+0.219`), DP/probability terms (`+0.207`), and modulo cues (`+0.194`, `+0.181`) rise steeply with difficulty, while multi-testcase boilerplate (`io_multi_testcase`, `-0.125`) appears more often in Easy problems.
@@ -167,10 +167,10 @@ Think of estimating how hard a recipe is from three clues together: counting ing
 **Global scaling or TF-IDF fitting before splitting.** Fitting `StandardScaler`, `SimpleImputer`, `TfidfVectorizer`, or `PCA` across all `23,189` rows would leak validation vocabulary and mean/variance statistics into training. Our pipeline fits every transformer strictly inside each training fold, and applies `log1p` only to non-negative heavy-tailed counts (never to `max_constraint_log10`, whose sentinel `-1.0` would produce `-inf`).
 
 ### 7. Usable component
-File: `final-ml/components/step03_feature_engineering.py`
+File: `src/pipeline_6step/step03_feature_engineering.py`
 
 ```python
-from components.step03_feature_engineering import (
+from src.pipeline_6step.step03_feature_engineering import (
     load_or_extract_domain_features, load_cached_embeddings, build_tfidf_transformer
 )
 
@@ -195,7 +195,7 @@ Think of taking 5 rotating practice exams — each with the exact same mix of Ea
 - Ran explicit zero-leakage assertions verifying `0` index overlap across folds, `0` duplicate descriptions across train/val inside any fold, and `0` normalized-description overlap against read-only `data/processed/taco_test.csv`.
 
 ### 4. Visual walkthrough
-![STEP 04: Dataset Splitting](../assets/fig_04_dataset_splitting.png)
+![STEP 04: Dataset Splitting](assets/fig_04_dataset_splitting.png)
 
 - **Left schematic:** Shows the 5 CV rotations — every problem serves as validation exactly once (amber block) and training four times (blue blocks) — while `taco_test.csv` sits inside a separate dashed slate-gray **Locked Test Vault**.
 - **Right stacked bars:** Confirms every single fold holds the exact same Easy (`1,448–1,449`), Medium (`1,600`), and Hard (`1,589–1,590`) balance.
@@ -215,10 +215,10 @@ Think of taking 5 rotating practice exams — each with the exact same mix of Ea
 **Comparing models on different random splits or tuning on `taco_test.csv`.** A single random 80/20 split can swing Macro F1 by `±0.01`, making worse models look better by luck. Locking `v2_cv_folds.npy` guarantees apples-to-apples comparisons across all `55` logged experiments in `results/v2_experiment_tracker.csv`.
 
 ### 7. Usable component
-File: `final-ml/components/step04_dataset_splitting.py`
+File: `src/pipeline_6step/step04_dataset_splitting.py`
 
 ```python
-from components.step04_dataset_splitting import load_locked_cv_splits, verify_zero_leakage
+from src.pipeline_6step.step04_dataset_splitting import load_locked_cv_splits, verify_zero_leakage
 
 folds, splits, dist_df = load_locked_cv_splits(prep_df)
 audit = verify_zero_leakage(prep_df, folds, check_test_overlap_readonly=True)
@@ -242,7 +242,7 @@ Think of putting our two finalists — a fast **Logistic Regression** team and a
 - Selected the winner strictly on **5-fold CV Macro F1, Medium F1, QWK, Severe ±2 Error Rate, and Train–Val Gap** — never on `taco_test.csv`.
 
 ### 4. Visual walkthrough
-![STEP 05: Model Selection](../assets/fig_05_model_selection.png)
+![STEP 05: Model Selection](assets/fig_05_model_selection.png)
 
 - **Left chart (Core Quality Metrics on 5-Fold CV):** **Linear SVM Ensemble (Linear SVM + MLP)** beats **Logistic Regression Ensemble (LR + LightGBM)** on every single quality metric — lifting **CV Macro F1** from `0.6739 → 0.6912` (**`+1.73 pp`**), **Medium F1** from `0.5538 → 0.5766` (**`+2.28 pp`**), and **QWK** from `0.6893 → 0.7168` (**`+2.75 pp`**).
 - **Right chart (Error & Overfitting Control — Lower is Better):** **Linear SVM Ensemble (Linear SVM + MLP)** cuts **Severe Easy↔Hard (±2) errors by 32.6%** (`2.79% → 1.88%`) and **cuts the Train–Val overfitting gap by more than half** (`20.29 pp → 8.92 pp`).
@@ -258,10 +258,10 @@ Think of putting our two finalists — a fast **Logistic Regression** team and a
 **Treating Easy / Medium / Hard as unordered labels and ignoring Medium-class collapse.** Both final models use Frank & Hall 2-threshold ordinal modeling to respect the natural order `Easy < Medium < Hard`, and pair it with inner-CV cutoffs `(t1, t2)` to rescue Medium F1 while keeping extreme Easy↔Hard jumps low.
 
 ### 7. Usable component
-File: `final-ml/components/step05_model_selection.py`
+File: `src/pipeline_6step/step05_model_selection.py`
 
 ```python
-from components.step05_model_selection import create_model, get_curated_model_comparison
+from src.pipeline_6step.step05_model_selection import create_model, get_curated_model_comparison
 
 clf = create_model("svm_ordinal", C=0.06)  # supports lr_ordinal, svm_ordinal, lgb_ordinal, mlp_ordinal
 cv_table = get_curated_model_comparison()  # returns our 2-model head-to-head CV comparison
@@ -286,17 +286,17 @@ Think of grading all 5 mock exams honestly for both finalists, inspecting exactl
 - Also included a live **`FAST_DEMO = True`** 5-fold CV run inside the walkthrough notebook (`run_leakfree_cv_experiment`) so anyone can verify our leak-free training loop end-to-end in ~12 seconds on a laptop.
 
 ### 4. Visual walkthrough
-![STEP 06: Model Training](../assets/fig_06_model_training.png)
+![STEP 06: Model Training](assets/fig_06_model_training.png)
 
 - **Left (Linear SVM Ensemble — 5-Fold OOF Confusion Matrix):** Strong diagonal recall (`75.5%` Easy, `57.3%` Medium, `74.7%` Hard). Almost every mistake lands on an **adjacent** tier, while extreme corner ±2 errors are tiny (`245` Easy→Hard and `194` Hard→Easy out of `23,189`, just **`1.89%`** at locked cutoffs).
 - **Middle (Per-Class F1 — LR vs. Linear SVM):** **Linear SVM Ensemble (Linear SVM + MLP)** outperforms **Logistic Regression Ensemble (LR + LightGBM)** on **all three classes**: Easy (`0.759 → 0.779`), Medium (`0.552 → 0.576`, **`+2.4 pp`**), and Hard (`0.712 → 0.723`).
 - **Right (Generalization Control — Train vs. Val Gap):** **Logistic Regression Ensemble (LR + LightGBM)** has a wider `0.203` gap (`0.877` Train vs. `0.674` Val), whereas **Linear SVM Ensemble (Linear SVM + MLP)** cuts the overfitting gap by more than half to **`0.089`** (`0.780` Train vs. `0.691` Val) while scoring `+1.73 pp` higher on validation.
 
-![STEP 06: Logistic Regression Ensemble Confusion Matrix](../assets/fig_06b_lr_confusion_matrix.png)
+![STEP 06: Logistic Regression Ensemble Confusion Matrix](assets/fig_06b_lr_confusion_matrix.png)
 
 - **Logistic Regression Ensemble — 5-Fold OOF Confusion Matrix (Same Style):** Achieves solid Easy (`74.8%`) and Hard (`74.8%`) recall, but loses ground on Medium (`53.2%` vs. `57.3%` for Linear SVM Ensemble) and makes **`671` severe ±2 errors** (`378` Easy→Hard + `293` Hard→Easy = **`2.89%`**, compared to `439` / **`1.89%`** for Linear SVM Ensemble).
 
-![STEP 06: One-Time Held-Out Test Comparison](../assets/fig_06c_heldout_test_comparison.png)
+![STEP 06: One-Time Held-Out Test Comparison](assets/fig_06c_heldout_test_comparison.png)
 
 - **Held-Out Test Comparison (`taco_test.csv`, `N = 2,494`, Read-Only One-Time Benchmark):** Side-by-side held-out test confusion matrices and headline metrics show **Linear SVM Ensemble (Linear SVM + TensorFlow MLP)** outperforming **Logistic Regression Ensemble (LR + LightGBM)** on **Test Acc** (`0.6636 → 0.6676`), **Test Macro F1** (`0.6616 → 0.6716`), **Medium F1** (`0.5730 → 0.5852`, Medium recall `52.4% → 56.0%`), and **QWK** (`0.6577 → 0.6766`), while cutting severe Easy↔Hard (±2) mistakes by **39.7%** (`58 → 35` problems, `2.33% → 1.40%`).
 
@@ -329,10 +329,10 @@ Think of grading all 5 mock exams honestly for both finalists, inspecting exactl
 **Overfitting to training data and tuning decision cutoffs on the validation fold.** Tuning `(t1, t2)` on the outer validation fold inflates CV scores artificially. By tuning cutoffs strictly inside inner training splits and controlling model regularization, our winning **Linear SVM Ensemble (Linear SVM + MLP)** more than halves the Train–Val gap compared to the **Logistic Regression Ensemble (LR + LightGBM)** (`0.2029 → 0.0892`) and generalizes cleanly to the historical held-out test set (`0.6716` Macro F1, `1.40%` severe ±2 errors).
 
 ### 7. Usable component
-File: `final-ml/components/step06_model_training.py`
+File: `src/pipeline_6step/step06_model_training.py`
 
 ```python
-from components.step06_model_training import (
+from src.pipeline_6step.step06_model_training import (
     load_lr_ensemble_cv_oof_diagnostics,
     load_champion_cv_oof_diagnostics,
     run_leakfree_cv_experiment,

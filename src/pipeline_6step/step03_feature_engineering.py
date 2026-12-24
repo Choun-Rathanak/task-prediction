@@ -16,7 +16,7 @@ from scipy.stats import spearmanr
 from sklearn.compose import ColumnTransformer
 from sklearn.feature_extraction.text import TfidfVectorizer
 
-from components.config import (
+from src.pipeline_6step.config import (
     CACHED_TRAIN_EMBEDDINGS,
     CACHED_TRAIN_EMBEDDING_META,
     CLASS_NAMES,
@@ -217,7 +217,7 @@ def summarize_feature_groups(
 
 
 if __name__ == "__main__":
-    from components.step01_data_collection import load_training_dataset
+    from src.pipeline_6step.step01_data_collection import load_training_dataset
 
     df_tr, _ = load_training_dataset(load_bge=False, extract_numeric=False)
     dom_df, cols, dom_audit = load_or_extract_domain_features(include_interactions=True)

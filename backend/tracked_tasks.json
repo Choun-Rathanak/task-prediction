@@ -1,5 +1,148 @@
 [
   {
+    "id": "6cdacf26-f63a-458a-8dc6-07bc606c1284",
+    "title": "Triple Four",
+    "description": "You are given an integer sequence of length N: A = (A_1,A_2,...,A_N). Determine whether there is a place in A where the same element appears three or more times in a row. More formally, determine whether there exists an integer i with 1 <= i <= N-2 such that A_i = A_{i+1} = A_{i+2}. Input The input is given from Standard Input in the following format:NA_1 A_2 ... A_NOutput If there is a place in A where the same element appears three or more times in a row, print Yes. Otherwise, print No. Constraints- 3 <= N <= 100- 1 <= A_i <= 100- All input values are integers. Sample Input 151 4 4 4 2Sample Output 1YesWe have A=(1,4,4,4,2). There is a place where 4 appears three times in a row, so print Yes. Sample Input 262 4 4 2 2 4Sample Output 2NoWe have A=(2,4,4,2,2,4). There is no place where the same element appears three or more times in a row, so print No. Sample Input 381 4 2 5 7 7 7 2Sample Output 3YesSample Input 4101 2 3 4 5 6 7 8 9 10Sample Output 4NoSample Input 5131 1 1 1 1 1 1 1 1 1 1 1 1Sample Output 5Yes",
+    "sample_io": null,
+    "predicted_class": "medium",
+    "score": 1,
+    "confidence": 0.4748,
+    "createdAt": "2026-12-24T04:28:10.825026+00:00",
+    "modelName": "Logistic Regression Ensemble (LR + LightGBM)"
+  },
+  {
+    "id": "5a75c75b-b939-4bd8-a65a-f8431f995b36",
+    "title": "Triple Four",
+    "description": "You are given an integer sequence of length N: A = (A_1,A_2,...,A_N). Determine whether there is a place in A where the same element appears three or more times in a row. More formally, determine whether there exists an integer i with 1 <= i <= N-2 such that A_i = A_{i+1} = A_{i+2}. Input The input is given from Standard Input in the following format:NA_1 A_2 ... A_NOutput If there is a place in A where the same element appears three or more times in a row, print Yes. Otherwise, print No. Constraints- 3 <= N <= 100- 1 <= A_i <= 100- All input values are integers. Sample Input 151 4 4 4 2Sample Output 1YesWe have A=(1,4,4,4,2). There is a place where 4 appears three times in a row, so print Yes. Sample Input 262 4 4 2 2 4Sample Output 2NoWe have A=(2,4,4,2,2,4). There is no place where the same element appears three or more times in a row, so print No. Sample Input 381 4 2 5 7 7 7 2Sample Output 3YesSample Input 4101 2 3 4 5 6 7 8 9 10Sample Output 4NoSample Input 5131 1 1 1 1 1 1 1 1 1 1 1 1Sample Output 5Yes",
+    "sample_io": null,
+    "predicted_class": "easy",
+    "score": 0,
+    "confidence": 0.5932,
+    "createdAt": "2026-12-24T04:28:05.918824+00:00",
+    "modelName": "Linear SVM Ensemble (Linear SVM + MLP)"
+  },
+  {
+    "id": "f699eb06-9759-476a-babd-ac97fe614943",
+    "title": "Triple Four",
+    "description": "You are given an integer sequence of length N: A = (A_1,A_2,...,A_N). Determine whether there is a place in A where the same element appears three or more times in a row. More formally, determine whether there exists an integer i with 1 <= i <= N-2 such that A_i = A_{i+1} = A_{i+2}. Input The input is given from Standard Input in the following format:NA_1 A_2 ... A_NOutput If there is a place in A where the same element appears three or more times in a row, print Yes. Otherwise, print No. Constraints- 3 <= N <= 100- 1 <= A_i <= 100- All input values are integers. Sample Input 151 4 4 4 2Sample Output 1YesWe have A=(1,4,4,4,2). There is a place where 4 appears three times in a row, so print Yes. Sample Input 262 4 4 2 2 4Sample Output 2NoWe have A=(2,4,4,2,2,4). There is no place where the same element appears three or more times in a row, so print No. Sample Input 381 4 2 5 7 7 7 2Sample Output 3YesSample Input 4101 2 3 4 5 6 7 8 9 10Sample Output 4NoSample Input 5131 1 1 1 1 1 1 1 1 1 1 1 1Sample Output 5Yes",
+    "sample_io": null,
+    "predicted_class": "medium",
+    "score": 1,
+    "confidence": 0.4748,
+    "createdAt": "2026-12-24T04:28:01.845480+00:00",
+    "modelName": "Logistic Regression Ensemble (LR + LightGBM)"
+  },
+  {
+    "id": "d9e48f5c-4fa0-4167-bc58-fed8abe1f010",
+    "title": "Not Only Tree Game",
+    "description": "You are given a simple undirected graph with N vertices and M edges, with vertices labeled 1 to N and edges labeled 1 to M. The i-th edge connects vertices U_i and V_i. Initially, G does not contain an odd cycle. Takahashi and Aoki will play a game using this graph G. With Aoki going first, they take turns performing the following operation:- Choose a pair of integers (i,j) with 1 <= i < j <= N that satisfies both of the following conditions, then add an edge connecting vertices i and j to G.- G does not already have an edge connecting vertices i and j.- Adding an edge connecting vertices i and j does not create an odd cycle.A player who cannot perform this operation loses, and the other player wins. Determine who wins when both players play optimally. What is an odd cycle?A sequence of vertices (v_0,v_1,...,v_k) of G is called an odd cycle if and only if all of the following conditions are satisfied:- k is odd.- v_0=v_k.- For every 1<= i <= k, there is an edge connecting v_{i-1} and v_{i}. Input The input is given from Standard Input in the following format:N MU_1 V_1U_2 V_2 _M V_MOutput If Aoki (the first player) wins, print Aoki; otherwise, if Takahashi (the second player) wins, print Takahashi. Constraints- 1 <= N <= 2* 10^5- 0 <= M <= 2* 10^5- 1 <= U_i < V_i <= N- The given graph does not contain an odd cycle.- The given graph does not contain multi-edges.- All input values are integers. Sample Input 14 31 22 33 4Sample Output 1Aoki If Aoki (the first player) adds the edge (1,4), Takahashi (the second player) cannot move. Thus, Aoki wins. Sample Input 24 21 23 4Sample Output 2TakahashiNo matter how Aoki plays, Takahashi wins. Sample Input 39 52 92 34 65 71 8Sample Output 3Aoki",
+    "sample_io": null,
+    "predicted_class": "hard",
+    "score": 2,
+    "confidence": 0.8547,
+    "createdAt": "2026-12-24T04:27:21.434490+00:00",
+    "modelName": "Logistic Regression Ensemble (LR + LightGBM)"
+  },
+  {
+    "id": "e03fbc6b-4dc7-43f0-b5bb-b1d841bc04ed",
+    "title": "Not Only Tree Game",
+    "description": "You are given a simple undirected graph with N vertices and M edges, with vertices labeled 1 to N and edges labeled 1 to M. The i-th edge connects vertices U_i and V_i. Initially, G does not contain an odd cycle. Takahashi and Aoki will play a game using this graph G. With Aoki going first, they take turns performing the following operation:- Choose a pair of integers (i,j) with 1 <= i < j <= N that satisfies both of the following conditions, then add an edge connecting vertices i and j to G.- G does not already have an edge connecting vertices i and j.- Adding an edge connecting vertices i and j does not create an odd cycle.A player who cannot perform this operation loses, and the other player wins. Determine who wins when both players play optimally. What is an odd cycle?A sequence of vertices (v_0,v_1,...,v_k) of G is called an odd cycle if and only if all of the following conditions are satisfied:- k is odd.- v_0=v_k.- For every 1<= i <= k, there is an edge connecting v_{i-1} and v_{i}. Input The input is given from Standard Input in the following format:N MU_1 V_1U_2 V_2 _M V_MOutput If Aoki (the first player) wins, print Aoki; otherwise, if Takahashi (the second player) wins, print Takahashi. Constraints- 1 <= N <= 2* 10^5- 0 <= M <= 2* 10^5- 1 <= U_i < V_i <= N- The given graph does not contain an odd cycle.- The given graph does not contain multi-edges.- All input values are integers. Sample Input 14 31 22 33 4Sample Output 1Aoki If Aoki (the first player) adds the edge (1,4), Takahashi (the second player) cannot move. Thus, Aoki wins. Sample Input 24 21 23 4Sample Output 2TakahashiNo matter how Aoki plays, Takahashi wins. Sample Input 39 52 92 34 65 71 8Sample Output 3Aoki",
+    "sample_io": null,
+    "predicted_class": "hard",
+    "score": 2,
+    "confidence": 0.5717,
+    "createdAt": "2026-12-24T04:27:18.156262+00:00",
+    "modelName": "Linear SVM Ensemble (Linear SVM + MLP)"
+  },
+  {
+    "id": "a44196a8-7433-4bb7-9dec-66bfecac9fc9",
+    "title": "Repeating",
+    "description": "You are given a sequence of N positive numbers, A = (A_1, A_2, ..., A_N). Find the sequence B = (B_1, B_2, ..., B_N) of length N defined as follows.- For i = 1, 2, ..., N, define B_i as follows:- Let B_i be the most recent position before i where an element equal to A_i appeared. If such a position does not exist, let B_i = -1. More precisely, if there exists a positive integer j such that A_i = A_j and j < i, let B_i be the largest such j. If no such j exists, let B_i = -1. Input The input is given from Standard Input in the following format:NA_1 A_2 ... A_NOutput Print the elements of B in one line, separated by spaces. Constraints- 1 <= N <= 2 * 10^5- 1 <= A_i <= 10^9- All input values are integers. Sample Input 151 2 1 1 3Sample Output 1-1 -1 1 3 -1- i = 1: There is no 1 before A_1 = 1, so B_1 = -1.- i = 2: There is no 2 before A_2 = 2, so B_2 = -1.- i = 3: The most recent occurrence of 1 before A_3 = 1 is A_1, so B_3 = 1.- i = 4: The most recent occurrence of 1 before A_4 = 1 is A_3, so B_4 = 3.- i = 5: There is no 3 before A_5 = 3, so B_5 = -1. Sample Input 241 1000000000 1000000000 1Sample Output 2-1 -1 2 1",
+    "sample_io": null,
+    "predicted_class": "hard",
+    "score": 2,
+    "confidence": 0.4148,
+    "createdAt": "2026-12-24T04:26:40.518530+00:00",
+    "modelName": "Linear SVM Ensemble (Linear SVM + MLP)"
+  },
+  {
+    "id": "98043f48-5ebd-41e1-b800-94f37ccc455a",
+    "title": "Repeating",
+    "description": "You are given a sequence of N positive numbers, A = (A_1, A_2, ..., A_N). Find the sequence B = (B_1, B_2, ..., B_N) of length N defined as follows.- For i = 1, 2, ..., N, define B_i as follows:- Let B_i be the most recent position before i where an element equal to A_i appeared. If such a position does not exist, let B_i = -1. More precisely, if there exists a positive integer j such that A_i = A_j and j < i, let B_i be the largest such j. If no such j exists, let B_i = -1. Input The input is given from Standard Input in the following format:NA_1 A_2 ... A_NOutput Print the elements of B in one line, separated by spaces. Constraints- 1 <= N <= 2 * 10^5- 1 <= A_i <= 10^9- All input values are integers. Sample Input 151 2 1 1 3Sample Output 1-1 -1 1 3 -1- i = 1: There is no 1 before A_1 = 1, so B_1 = -1.- i = 2: There is no 2 before A_2 = 2, so B_2 = -1.- i = 3: The most recent occurrence of 1 before A_3 = 1 is A_1, so B_3 = 1.- i = 4: The most recent occurrence of 1 before A_4 = 1 is A_3, so B_4 = 3.- i = 5: There is no 3 before A_5 = 3, so B_5 = -1. Sample Input 241 1000000000 1000000000 1Sample Output 2-1 -1 2 1",
+    "sample_io": null,
+    "predicted_class": "hard",
+    "score": 2,
+    "confidence": 0.5255,
+    "createdAt": "2026-12-24T04:26:35.988538+00:00",
+    "modelName": "Logistic Regression Ensemble (LR + LightGBM)"
+  },
+  {
+    "id": "76299a47-9cd5-461a-bbad-e235ee0ba33a",
+    "title": "Repeating",
+    "description": "You are given a sequence of N positive numbers, A = (A_1, A_2, ..., A_N). Find the sequence B = (B_1, B_2, ..., B_N) of length N defined as follows.- For i = 1, 2, ..., N, define B_i as follows:- Let B_i be the most recent position before i where an element equal to A_i appeared. If such a position does not exist, let B_i = -1. More precisely, if there exists a positive integer j such that A_i = A_j and j < i, let B_i be the largest such j. If no such j exists, let B_i = -1. Input The input is given from Standard Input in the following format:NA_1 A_2 ... A_NOutput Print the elements of B in one line, separated by spaces. Constraints- 1 <= N <= 2 * 10^5- 1 <= A_i <= 10^9- All input values are integers. Sample Input 151 2 1 1 3Sample Output 1-1 -1 1 3 -1- i = 1: There is no 1 before A_1 = 1, so B_1 = -1.- i = 2: There is no 2 before A_2 = 2, so B_2 = -1.- i = 3: The most recent occurrence of 1 before A_3 = 1 is A_1, so B_3 = 1.- i = 4: The most recent occurrence of 1 before A_4 = 1 is A_3, so B_4 = 3.- i = 5: There is no 3 before A_5 = 3, so B_5 = -1. Sample Input 241 1000000000 1000000000 1Sample Output 2-1 -1 2 1",
+    "sample_io": null,
+    "predicted_class": "hard",
+    "score": 2,
+    "confidence": 0.4148,
+    "createdAt": "2026-12-24T04:26:33.268725+00:00",
+    "modelName": "Linear SVM Ensemble (Linear SVM + MLP)"
+  },
+  {
+    "id": "72792ed9-da87-4e28-be89-42212e6ccccc",
+    "title": "Repeating",
+    "description": "You are given a sequence of N positive numbers, A = (A_1, A_2, ..., A_N). Find the sequence B = (B_1, B_2, ..., B_N) of length N defined as follows.- For i = 1, 2, ..., N, define B_i as follows:- Let B_i be the most recent position before i where an element equal to A_i appeared. If such a position does not exist, let B_i = -1. More precisely, if there exists a positive integer j such that A_i = A_j and j < i, let B_i be the largest such j. If no such j exists, let B_i = -1. Input The input is given from Standard Input in the following format:NA_1 A_2 ... A_NOutput Print the elements of B in one line, separated by spaces. Constraints- 1 <= N <= 2 * 10^5- 1 <= A_i <= 10^9- All input values are integers. Sample Input 151 2 1 1 3Sample Output 1-1 -1 1 3 -1- i = 1: There is no 1 before A_1 = 1, so B_1 = -1.- i = 2: There is no 2 before A_2 = 2, so B_2 = -1.- i = 3: The most recent occurrence of 1 before A_3 = 1 is A_1, so B_3 = 1.- i = 4: The most recent occurrence of 1 before A_4 = 1 is A_3, so B_4 = 3.- i = 5: There is no 3 before A_5 = 3, so B_5 = -1. Sample Input 241 1000000000 1000000000 1Sample Output 2-1 -1 2 1",
+    "sample_io": null,
+    "predicted_class": "hard",
+    "score": 2,
+    "confidence": 0.5255,
+    "createdAt": "2026-12-24T04:26:05.620045+00:00",
+    "modelName": "Logistic Regression Ensemble (LR + LightGBM)"
+  },
+  {
+    "id": "e0882171-1114-45aa-a775-6519b46b322f",
+    "title": "Repeating",
+    "description": "You are given a sequence of N positive numbers, A = (A_1, A_2, ..., A_N). Find the sequence B = (B_1, B_2, ..., B_N) of length N defined as follows.- For i = 1, 2, ..., N, define B_i as follows:- Let B_i be the most recent position before i where an element equal to A_i appeared. If such a position does not exist, let B_i = -1. More precisely, if there exists a positive integer j such that A_i = A_j and j < i, let B_i be the largest such j. If no such j exists, let B_i = -1. Input The input is given from Standard Input in the following format:NA_1 A_2 ... A_NOutput Print the elements of B in one line, separated by spaces. Constraints- 1 <= N <= 2 * 10^5- 1 <= A_i <= 10^9- All input values are integers. Sample Input 151 2 1 1 3Sample Output 1-1 -1 1 3 -1- i = 1: There is no 1 before A_1 = 1, so B_1 = -1.- i = 2: There is no 2 before A_2 = 2, so B_2 = -1.- i = 3: The most recent occurrence of 1 before A_3 = 1 is A_1, so B_3 = 1.- i = 4: The most recent occurrence of 1 before A_4 = 1 is A_3, so B_4 = 3.- i = 5: There is no 3 before A_5 = 3, so B_5 = -1. Sample Input 241 1000000000 1000000000 1Sample Output 2-1 -1 2 1",
+    "sample_io": null,
+    "predicted_class": "hard",
+    "score": 2,
+    "confidence": 0.4148,
+    "createdAt": "2026-12-24T04:26:01.300319+00:00",
+    "modelName": "Linear SVM Ensemble (Linear SVM + MLP)"
+  },
+  {
+    "id": "2fa3cb80-2ca9-4c96-be11-e37fef315f24",
+    "title": "Repeating",
+    "description": "You are given a sequence of N positive numbers, A = (A_1, A_2, ..., A_N). Find the sequence B = (B_1, B_2, ..., B_N) of length N defined as follows.- For i = 1, 2, ..., N, define B_i as follows:- Let B_i be the most recent position before i where an element equal to A_i appeared. If such a position does not exist, let B_i = -1. More precisely, if there exists a positive integer j such that A_i = A_j and j < i, let B_i be the largest such j. If no such j exists, let B_i = -1. Input The input is given from Standard Input in the following format:NA_1 A_2 ... A_NOutput Print the elements of B in one line, separated by spaces. Constraints- 1 <= N <= 2 * 10^5- 1 <= A_i <= 10^9- All input values are integers. Sample Input 151 2 1 1 3Sample Output 1-1 -1 1 3 -1- i = 1: There is no 1 before A_1 = 1, so B_1 = -1.- i = 2: There is no 2 before A_2 = 2, so B_2 = -1.- i = 3: The most recent occurrence of 1 before A_3 = 1 is A_1, so B_3 = 1.- i = 4: The most recent occurrence of 1 before A_4 = 1 is A_3, so B_4 = 3.- i = 5: There is no 3 before A_5 = 3, so B_5 = -1. Sample Input 241 1000000000 1000000000 1Sample Output 2-1 -1 2 1",
+    "sample_io": null,
+    "predicted_class": "hard",
+    "score": 2,
+    "confidence": 0.4148,
+    "createdAt": "2026-12-24T04:25:11.532936+00:00",
+    "modelName": "Linear SVM Ensemble (Linear SVM + MLP)"
+  },
+  {
+    "id": "3a8a7fc8-0746-489f-aeb2-cffe2d4094fe",
+    "title": "Repeating",
+    "description": "You are given a sequence of N positive numbers, A = (A_1, A_2, ..., A_N). Find the sequence B = (B_1, B_2, ..., B_N) of length N defined as follows.- For i = 1, 2, ..., N, define B_i as follows:- Let B_i be the most recent position before i where an element equal to A_i appeared. If such a position does not exist, let B_i = -1. More precisely, if there exists a positive integer j such that A_i = A_j and j < i, let B_i be the largest such j. If no such j exists, let B_i = -1. Input The input is given from Standard Input in the following format:NA_1 A_2 ... A_NOutput Print the elements of B in one line, separated by spaces. Constraints- 1 <= N <= 2 * 10^5- 1 <= A_i <= 10^9- All input values are integers. Sample Input 151 2 1 1 3Sample Output 1-1 -1 1 3 -1- i = 1: There is no 1 before A_1 = 1, so B_1 = -1.- i = 2: There is no 2 before A_2 = 2, so B_2 = -1.- i = 3: The most recent occurrence of 1 before A_3 = 1 is A_1, so B_3 = 1.- i = 4: The most recent occurrence of 1 before A_4 = 1 is A_3, so B_4 = 3.- i = 5: There is no 3 before A_5 = 3, so B_5 = -1. Sample Input 241 1000000000 1000000000 1Sample Output 2-1 -1 2 1",
+    "sample_io": null,
+    "predicted_class": "hard",
+    "score": 2,
+    "confidence": 0.5255,
+    "createdAt": "2026-12-24T04:24:53.511529+00:00",
+    "modelName": "Logistic Regression Ensemble (LR + LightGBM)"
+  },
+  {
+    "id": "a1c59aac-aedc-4953-8673-c8fcb484c19d",
+    "title": "zero-array-transformation-iii",
+    "description": "You are given an integer array nums of length n and a 2D array queries where queries[i] = [l_i, r_i]. Each queries[i] represents the following action on nums:Decrement the value at each index in the range [l_i, r_i] in nums by at most 1. The amount by which the value is decremented can be chosen independently for each index.A Zero Array is an array with all its elements equal to 0. Return the maximum number of elements that can be removed from queries, such that nums can still be converted to a zero array using the remaining queries. If it is not possible to convert nums to a zero array, return -1.",
+    "sample_io": null,
+    "predicted_class": "medium",
+    "score": 1,
+    "confidence": 0.9501,
+    "createdAt": "2026-12-24T04:23:53.524642+00:00",
+    "modelName": "Logistic Regression Ensemble (LR + LightGBM)"
+  },
+  {
     "id": "cf62eb27-2209-444d-b56b-d26f395a1658",
     "title": "GukiZ and Candies",
     "description": "Read problems statements in Mandarin chinese , Russian and Vietnamese as well. Professor GukiZ decided to distribute all of his candies to his N students (numbered 1 through N ). Let's denote the number of candies GukiZ gave to the i -th student by p_i . As GukiZ has a lot of students, he does not remember all the exact numbers of candies he gave to the students. He only remembers the following properties of the sequence p : The numbers of candies given to each of the first K students ( p_1, p_2, ..., p_K ) are known exactly. All elements of the sequence p are distinct. The difference between the maximum and minimum element of the sequence p does not exceed x . The professor gave out the biggest possible total number of candies, i.e. S = p_1 + p_2 + p_3 + ... + p_N is maximum possible. Normally, professors never lie, so the information provided by GukiZ is valid and there is at least one sequence that satisfies all conditions. GukiZ would like to know the total number of candies S he had at the beginning. Can you help him find this number? - - The first line of the input contains a single integer T denoting the number of test cases. The description of T test cases follows. The first line of each test case contains three space-separated integers N , K and x . The second line contains K space-separated integers p_1, p_2, ..., p_K . - - For each test case, print a single line containing one integer - the number of candies GukiZ had. - - 1 <= T <= 50 1 <= N <= 10^9 1 <= K <= min(N, 2 * 10^4) 0 <= x <= 10^9 1 <= p_i <= 10^9 for each valid i there is at least one valid distribution of candies to students - 2 4 3 4 2 1 5 2 2 9 3 6 - 12 9 - Example case 1: There are four students. We know that the first student got p_1 = 2 candies, the second student got p_2 = 1 and the third got p_3 = 5 candies; we don't know the number of candies given...",

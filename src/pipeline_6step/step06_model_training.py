@@ -18,19 +18,19 @@ from scipy import sparse
 from sklearn.decomposition import PCA
 from sklearn.preprocessing import StandardScaler
 
-from components.config import (
+from src.pipeline_6step.config import (
     OUTPUTS_DIR,
     RANDOM_SEED,
     V2_OOF_DIR,
     ensure_repo_on_path,
     get_tf_device,
 )
-from components.step03_feature_engineering import (
+from src.pipeline_6step.step03_feature_engineering import (
     build_numeric_scaler,
     build_tfidf_transformer,
 )
-from components.step04_dataset_splitting import make_stratified_train_val_split
-from components.step05_model_selection import (
+from src.pipeline_6step.step04_dataset_splitting import make_stratified_train_val_split
+from src.pipeline_6step.step05_model_selection import (
     compute_detailed_metrics,
     create_model,
     load_historical_lr_ensemble_test_benchmark,
@@ -366,12 +366,12 @@ def export_pipeline_summary(
 
 
 if __name__ == "__main__":
-    from components.step01_data_collection import load_training_dataset
-    from components.step03_feature_engineering import (
+    from src.pipeline_6step.step01_data_collection import load_training_dataset
+    from src.pipeline_6step.step03_feature_engineering import (
         load_cached_embeddings,
         load_or_extract_domain_features,
     )
-    from components.step04_dataset_splitting import load_locked_cv_splits
+    from src.pipeline_6step.step04_dataset_splitting import load_locked_cv_splits
 
     df_tr, _ = load_training_dataset(load_bge=False, extract_numeric=False)
     dom_df, _, _ = load_or_extract_domain_features(include_interactions=True)
